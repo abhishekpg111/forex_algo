@@ -385,6 +385,12 @@ const base = {{
   crosshair: {{ mode: L.CrosshairMode.Normal }},
 }};
 const fmt = (v, d) => v == null ? '—' : v.toFixed(d);
+const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+// chart times are already shifted to the report's timezone, so read them as UTC
+const when = t => {{ const d = new Date(t * 1000);
+  return `${{DAYS[d.getUTCDay()]}} ${{String(d.getUTCDate()).padStart(2,'0')}} ${{MON[d.getUTCMonth()]}} ${{d.getUTCFullYear()}} ` +
+         `${{String(d.getUTCHours()).padStart(2,'0')}}:${{String(d.getUTCMinutes()).padStart(2,'0')}}`; }};
 
 // ---------------- price chart ----------------
 const price = L.createChart(document.getElementById('price'), base);
@@ -469,7 +475,7 @@ function priceLegend(i) {{
   if (i == null || i < 0) i = D.t.length - 1;
   const up = D.c[i] >= D.o[i];
   const col = up ? '#06735F' : '#C9182A';
-  let h = `<div class="row sym">{_esc(pair)} · {_esc(tf)} · Bid &nbsp;` +
+  let h = `<div class="row sym">{_esc(pair)} · {_esc(tf)} · Bid · <b>${{when(D.t[i])}} {_esc(tzl)}</b> &nbsp;` +
     ['O','H','L','C'].map((k, j) => `${{k}} <span class="val" style="color:${{col}}">${{fmt([D.o,D.h,D.l,D.c][j][i], D.decimals)}}</span>`).join(' ') + '</div>';
   for (const {{ ind }} of lines) {{
     const v = ind.values[i];

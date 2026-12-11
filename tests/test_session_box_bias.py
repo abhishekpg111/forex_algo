@@ -157,3 +157,14 @@ def test_per_pair_entry_points():
     # pair not listed -> breakout entry (entry_from_sl_pips = 0)
     t = run(df, entry_points="AUDUSD=50").trades.iloc[0]
     assert t.EntryTime == pd.Timestamp("2024-01-02 12:05", tz=IST)
+
+
+def test_breakout_needs_5_consecutive_closes():
+    # closes above Box 2 top (1.1030) at 12:00-12:15, back inside at 12:20, then 12:25-12:45 above
+    ev = [(f"12:{m:02d}", 1.1035) for m in (0, 5, 10, 15)] + [("12:20", 1.1025)] + \
+         [(f"12:{m:02d}", 1.1036) for m in (25, 30, 35, 40, 45)] + [("12:50", 1.1036), ("12:55", 1.1025)]
+    df = make_day((1.1000, 1.1100), (1.1010, 1.1030), events=ev)
+    t = run(df, confirm_candles=5).trades.iloc[0]
+    assert t.EntryTime == pd.Timestamp("2024-01-02 12:50", tz=IST)   # after the 12:45 candle, the 5th in a row
+    assert len(run(df, confirm_candles=6).trades) == 1                 # 12:50 is the 6th
+    assert run(df, confirm_candles=7).trades.empty

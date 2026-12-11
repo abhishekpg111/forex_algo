@@ -32,6 +32,7 @@ class SessionBoxBias(Strategy):
                              # 0: market entry on the breakout candle's close
     entry_points = ""        # per-pair limit distance in points, e.g. "AUDUSD=50,EURUSD=60"; a pair
                              # listed here overrides entry_from_sl_pips (see SUGGESTED_POINTS)
+    confirm_candles = 1      # consecutive 5-minute closes beyond Box 2 needed to confirm the breakout
     wait_for_break = True    # limit entry only: place it after a candle closes beyond Box 2 (True)
                              # or straight after Box 2 completes (False)
     risk = 0.01              # 1% of equity lost if the stop is hit
@@ -66,6 +67,7 @@ class SessionBoxBias(Strategy):
         self._bias = 0        # +1 bullish, -1 bearish, 0 none / not decided
         self._decided = False
         self._traded = False
+        self._beyond = 0      # consecutive closes beyond Box 2 on the bias side
 
     def _decide(self):
         self._decided = True
@@ -125,12 +127,16 @@ class SessionBoxBias(Strategy):
         if (self._bias and not self._traded and not self.position
                 and self._b2_end < closes_at <= self._cutoff):
             # a wrong-side break is ignored; we keep waiting for our side
-            broke = (self._bias > 0 and close > self._b2h) or (self._bias < 0 and close < self._b2l)
+            beyond = (self._bias > 0 and close > self._b2h) or (self._bias < 0 and close < self._b2l)
+            self._beyond = self._beyond + 1 if beyond else 0   # a close back inside resets the count
+            broke = self._beyond >= self.confirm_candles
             if self._offset_pips:
                 if broke and self.wait_for_break:
                     self._place_limit()
                 return
             fixed = self.sl_pips or None
+            if not broke:
+                return
             if self._bias > 0 and close > self._b2h:
                 self.buy(risk=self.risk, sl=None if fixed else self._b2l, sl_pips=fixed,
                          rr=self.rr, tag="Bullish")

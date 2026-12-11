@@ -121,3 +121,10 @@ def test_risk_is_one_percent_at_stop():
     t = run(df).trades.iloc[0]
     assert t.ExitReason == "Stop loss"
     assert t.PnL == pytest.approx(-100, abs=3)   # 1% of 10,000 (lot rounding)
+
+
+def test_fixed_stop_in_pips():
+    df = make_day((1.1000, 1.1100), (1.1010, 1.1030), events=[("12:00", 1.1035)])
+    t = run(df, sl_pips=5).trades.iloc[0]
+    assert t.SL == pytest.approx(t.EntryPrice - 0.0005)
+    assert t.TP == pytest.approx(t.EntryPrice + 0.0015)

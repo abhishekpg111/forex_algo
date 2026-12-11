@@ -24,6 +24,7 @@ class SessionBoxBias(Strategy):
     exit_time = "02:30"      # close any open trade at this time (next morning)
     middle_pct = 0.20        # no trade if the two gaps differ by less than this share of Box 1's height
     rr = 3.0                 # target = rr x risk (1:3)
+    sl_pips = 0.0            # fixed stop-loss in pips from entry; 0 = stop at the other side of Box 2
     risk = 0.01              # 1% of equity lost if the stop is hit
 
     def init(self):
@@ -95,9 +96,12 @@ class SessionBoxBias(Strategy):
         if (self._bias and not self._traded and not self.position
                 and self._b2_end < closes_at <= self._cutoff):
             # a wrong-side break is ignored; we keep waiting for our side
+            fixed = self.sl_pips or None
             if self._bias > 0 and close > self._b2h:
-                self.buy(risk=self.risk, sl=self._b2l, rr=self.rr, tag="Bullish")
+                self.buy(risk=self.risk, sl=None if fixed else self._b2l, sl_pips=fixed,
+                         rr=self.rr, tag="Bullish")
                 self._traded = True
             elif self._bias < 0 and close < self._b2l:
-                self.sell(risk=self.risk, sl=self._b2h, rr=self.rr, tag="Bearish")
+                self.sell(risk=self.risk, sl=None if fixed else self._b2h, sl_pips=fixed,
+                          rr=self.rr, tag="Bearish")
                 self._traded = True

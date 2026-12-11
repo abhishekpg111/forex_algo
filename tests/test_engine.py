@@ -218,3 +218,34 @@ def test_report_builds(tmp_path):
     path = r.save_report(str(tmp_path / "r.html"))
     text = open(path, encoding="utf-8").read()
     assert "MACross" in text and "LightweightCharts" in text and r.stats["Total trades"] > 0
+
+
+def test_limit_orders_fill_at_limit_price_and_skip_target_on_fill_bar():
+    # sell limit at 1.1020: bar 3 trades up to 1.1025 -> filled at 1.1020 (bid)
+    bars = flat(3) + [(1.1000, 1.1025, 1.0995, 1.1010)] + [(1.1010, 1.1012, 1.0985, 1.0990)] + flat(2, 1.0990)
+    r = run(bars, {1: ("sell", dict(units=10_000, limit=1.1020, sl=1.1030, tp=1.0990))})
+    t = r.trades.iloc[0]
+    assert t.EntryPrice == pytest.approx(1.1020) and t.EntryBar == 3
+    # bar 3's low (ask 1.0997) did not reach 1.0990; bar 4's ask low 1.0987 did
+    assert t.ExitReason == "Take profit" and t.ExitBar == 4
+
+
+def test_limit_gap_fills_at_open_and_cancel():
+    bars = flat(3) + [(1.1030, 1.1035, 1.1028, 1.1030)] + flat(2, 1.1030)
+    r = run(bars, {1: ("sell", dict(units=10_000, limit=1.1020, sl=1.1050))})
+    assert r.trades.iloc[0].EntryPrice == pytest.approx(1.1030)     # better than the limit
+
+    class LimitThenCancel(Strategy):
+        def next(self):
+            if self.i == 1:
+                self.buy(units=10_000, limit=1.0900)
+            if self.i == 2:
+                self.cancel_orders()
+    bars = flat(3) + [(1.0890, 1.0895, 1.0880, 1.0890)] + flat(2)
+    assert Backtest(make_data(bars), LimitThenCancel, "EURUSD").run().trades.empty
+
+
+def test_limit_on_wrong_side_of_market_is_rejected():
+    bars = flat(6)
+    r = run(bars, {1: ("buy", dict(units=10_000, limit=1.1010))})   # above the market
+    assert r.trades.empty and "above the market" in r.rejected.iloc[0].reason

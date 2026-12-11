@@ -9,6 +9,12 @@ How a bar is processed (bar i):
      prices, shorts against ask prices). If the bar opens beyond a level, the trade
      fills at the open (gap). If both levels are inside one bar, the stop-loss is
      assumed to have been hit first (the conservative choice).
+     Limit orders fill when the bar trades through the limit price (a gap past it
+     fills at the open). On the bar a limit fills, only the stop-loss is checked,
+     because the candle may have reached the target before the fill.
+     Limit orders fill when the bar trades through the limit price (a gap past it
+     fills at the open). On the bar a limit fills, only the stop-loss is checked,
+     because the candle may have reached the target before the fill.
   3. Trailing stops move using bar i's high/low; the new level applies from bar i+1.
   4. Equity is marked to bar i's close and recorded.
   5. strategy.next() runs, seeing data up to and including bar i only.
@@ -105,6 +111,7 @@ class _Order:
     trail_pips: Optional[float] = None
     tag: Optional[str] = None
     rr: Optional[float] = None    # take-profit at rr x the stop distance
+    limit: Optional[float] = None  # limit price; None = market order
 
 
 @dataclass
@@ -132,6 +139,7 @@ class Trade:
     _close_requested: bool = field(default=False, repr=False)
     _close_reason: str = field(default="Signal", repr=False)
     _trailed: bool = field(default=False, repr=False)
+    _limit_fill_bar: Optional[int] = field(default=None, repr=False)
 
     @property
     def is_long(self) -> bool:
@@ -356,7 +364,8 @@ class Strategy:
             risk: Optional[float] = None, sl: Optional[float] = None,
             tp: Optional[float] = None, sl_pips: Optional[float] = None,
             tp_pips: Optional[float] = None, trail_pips: Optional[float] = None,
-            rr: Optional[float] = None, tag: Optional[str] = None) -> None:
+            rr: Optional[float] = None, limit: Optional[float] = None,
+            tag: Optional[str] = None) -> None:
         """
         Market buy at the next bar's open (ask price).
 
@@ -365,17 +374,21 @@ class Strategy:
         With none, the backtest's default_lots is used.
         Stops: sl/tp as prices, or sl_pips/tp_pips measured from the fill price.
         rr: take-profit at rr times the stop distance from the fill price (rr=3 is 1:3).
+        limit: place a limit order at this price instead of a market order. It stays
+        pending until filled or cancelled with cancel_orders(). A buy limit fills when
+        the ask trades at or below it, a sell limit when the bid trades at or above it.
         trail_pips: trailing stop distance in pips.
         """
-        self._bt._queue(_Order(+1, *self._size(units, lots, risk), sl, tp, sl_pips, tp_pips, trail_pips, tag, rr))
+        self._bt._queue(_Order(+1, *self._size(units, lots, risk), sl, tp, sl_pips, tp_pips, trail_pips, tag, rr, limit))
 
     def sell(self, units: Optional[float] = None, lots: Optional[float] = None,
              risk: Optional[float] = None, sl: Optional[float] = None,
              tp: Optional[float] = None, sl_pips: Optional[float] = None,
              tp_pips: Optional[float] = None, trail_pips: Optional[float] = None,
-             rr: Optional[float] = None, tag: Optional[str] = None) -> None:
+             rr: Optional[float] = None, limit: Optional[float] = None,
+            tag: Optional[str] = None) -> None:
         """Market sell at the next bar's open (bid price). Same options as buy()."""
-        self._bt._queue(_Order(-1, *self._size(units, lots, risk), sl, tp, sl_pips, tp_pips, trail_pips, tag, rr))
+        self._bt._queue(_Order(-1, *self._size(units, lots, risk), sl, tp, sl_pips, tp_pips, trail_pips, tag, rr, limit))
 
     def _size(self, units, lots, risk=None):
         given = sum(x is not None for x in (units, lots, risk))
@@ -388,6 +401,16 @@ class Strategy:
     def close(self, reason: str = "Signal") -> None:
         """Close every open trade at the next bar's open. `reason` appears in the trade list."""
         self.position.close(reason)
+
+    @property
+    def orders(self) -> list:
+        """Pending limit orders."""
+        return list(self._bt._limits)
+
+    def cancel_orders(self) -> None:
+        """Cancel all pending orders (limit orders and not-yet-filled market orders)."""
+        self._bt._limits.clear()
+        self._bt._pending.clear()
 
     def add_box(self, start, end, top: float, bottom: float, label: Optional[str] = None,
                 color: Optional[str] = None, extend_to=None) -> None:
@@ -524,6 +547,7 @@ class Backtest:
         self.closed_trades: list[Trade] = []
         self.rejected: list[dict] = []
         self._pending: list[_Order] = []
+        self._limits: list[_Order] = []
         self._next_id = 1
         self._i = n - 1  # init() sees the full arrays to compute indicators
         self._data = _Data(df, self)
@@ -557,6 +581,7 @@ class Backtest:
             self._exit(t, n - 1, self._exit_price_now(t.side, close=True), "End of data")
         equity[-1] = balance[-1] = self.balance
         self._pending.clear()
+        self._limits.clear()
 
         return BacktestResult(self, strat, equity, balance)
 
@@ -590,18 +615,45 @@ class Backtest:
             self._exit(t, i, self._o[i] if t.side > 0 else self._ao[i], t._close_reason)
         orders, self._pending = self._pending, []
         for od in orders:
-            # 2) without hedging, an opposite order closes open opposite trades first
-            if not self.settings["hedging"]:
-                for t in [t for t in self.open_trades if t.side == -od.side]:
-                    self._exit(t, i, self._o[i] if t.side > 0 else self._ao[i], "Reversed")
+            if od.limit is not None:
+                # like a trading platform: a buy limit must sit below the market and a
+                # sell limit above it (checked against the close when it was placed)
+                if od.side > 0 and od.limit >= self._ac[i - 1]:
+                    self._reject(i, od, "buy limit at or above the market price")
+                elif od.side < 0 and od.limit <= self._c[i - 1]:
+                    self._reject(i, od, "sell limit at or below the market price")
+                else:
+                    self._limits.append(od)   # becomes active from this bar
+                continue
+            self._reverse_if_needed(od, i)
             self._open(od, i)
+        # 3) limit orders: fill if this bar trades through the limit price
+        for od in list(self._limits):
+            if od.side > 0 and self._al[i] <= od.limit:
+                fill = min(self._ao[i], od.limit)      # gap below the limit fills at the open
+            elif od.side < 0 and self._h[i] >= od.limit:
+                fill = max(self._o[i], od.limit)
+            else:
+                continue
+            self._limits.remove(od)
+            self._reverse_if_needed(od, i)
+            at_open = fill == (self._ao[i] if od.side > 0 else self._o[i])
+            self._open(od, i, entry=fill, limit_fill=not at_open)
+
+    def _reverse_if_needed(self, od: _Order, i: int) -> None:
+        # without hedging, an opposite order closes open opposite trades first
+        if not self.settings["hedging"]:
+            for t in [t for t in self.open_trades if t.side == -od.side]:
+                self._exit(t, i, self._o[i] if t.side > 0 else self._ao[i], "Reversed")
 
     def _reject(self, i: int, od: _Order, reason: str) -> None:
         self.rejected.append(dict(time=self._times[i], side="buy" if od.side > 0 else "sell",
                                   reason=reason))
 
-    def _open(self, od: _Order, i: int) -> None:
-        entry = self._ao[i] if od.side > 0 else self._o[i]
+    def _open(self, od: _Order, i: int, entry: Optional[float] = None,
+              limit_fill: bool = False) -> None:
+        if entry is None:
+            entry = self._ao[i] if od.side > 0 else self._o[i]
         pip = self.pip
         sl = od.sl if od.sl is not None else (
             entry - od.side * od.sl_pips * pip if od.sl_pips is not None else None)
@@ -641,7 +693,8 @@ class Backtest:
         t = Trade(id=self._next_id, side=od.side, units=units, entry_bar=i,
                   entry_time=self._times[i], entry_price=entry, sl=sl, tp=tp,
                   trail_pips=od.trail_pips, tag=od.tag, initial_sl=sl,
-                  entry_commission=comm, _bt=self)
+                  entry_commission=comm, _bt=self,
+                  _limit_fill_bar=i if limit_fill else None)
         self._next_id += 1
         self.open_trades.append(t)
 
@@ -650,7 +703,7 @@ class Backtest:
             if t.side > 0:
                 o, hi, lo = self._o[i], self._h[i], self._l[i]
                 sl_hit = t.sl is not None and lo <= t.sl
-                tp_hit = t.tp is not None and hi >= t.tp
+                tp_hit = t.tp is not None and hi >= t.tp and t._limit_fill_bar != i
                 if tp_hit and o >= t.tp:
                     self._exit(t, i, o, "Take profit")
                 elif sl_hit:
@@ -661,7 +714,7 @@ class Backtest:
             else:
                 o, hi, lo = self._ao[i], self._ah[i], self._al[i]
                 sl_hit = t.sl is not None and hi >= t.sl
-                tp_hit = t.tp is not None and lo <= t.tp
+                tp_hit = t.tp is not None and lo <= t.tp and t._limit_fill_bar != i
                 if tp_hit and o <= t.tp:
                     self._exit(t, i, o, "Take profit")
                 elif sl_hit:

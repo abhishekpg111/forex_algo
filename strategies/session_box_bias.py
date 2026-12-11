@@ -25,6 +25,10 @@ class SessionBoxBias(Strategy):
     middle_pct = 0.20        # no trade if the two gaps differ by less than this share of Box 1's height
     rr = 3.0                 # target = rr x risk (1:3)
     sl_pips = 0.0            # fixed stop-loss in pips from entry; 0 = stop at the other side of Box 2
+    entry_from_sl_pips = 0.0 # >0: limit entry this many pips inside the Box 2 stop (e.g. 5 = 50 points);
+                             # 0: market entry on the breakout candle's close
+    wait_for_break = True    # limit entry only: place it after a candle closes beyond Box 2 (True)
+                             # or straight after Box 2 completes (False)
     risk = 0.01              # 1% of equity lost if the stop is hit
 
     def init(self):
@@ -73,6 +77,15 @@ class SessionBoxBias(Strategy):
         self.add_box(b1_end, b2_end, self._b2h, self._b2l, label=f"Box 2 · {label}", color="#FF6D00",
                      extend_to=day + pd.Timedelta(minutes=self._cutoff))
 
+    def _place_limit(self):
+        """Limit entry `entry_from_sl_pips` inside Box 2's far side; stop at that side."""
+        off = self.entry_from_sl_pips * self.pip
+        if self._bias > 0:
+            self.buy(risk=self.risk, limit=self._b2l + off, sl=self._b2l, rr=self.rr, tag="Bullish")
+        else:
+            self.sell(risk=self.risk, limit=self._b2h - off, sl=self._b2h, rr=self.rr, tag="Bearish")
+        self._traded = True
+
     def next(self):
         i = self.i
         if self._session[i] != self._cur:
@@ -88,6 +101,12 @@ class SessionBoxBias(Strategy):
 
         if not self._decided and closes_at >= self._b2_end:
             self._decide()
+            if self._bias and self.entry_from_sl_pips and not self.wait_for_break:
+                self._place_limit()
+                return
+
+        if self.orders and closes_at >= self._cutoff:
+            self.cancel_orders()             # unfilled limit expires at the cut-off
 
         if self.position and closes_at >= self._exit:
             self.close("Time exit")          # time exit, fills at the next candle's open
@@ -96,6 +115,11 @@ class SessionBoxBias(Strategy):
         if (self._bias and not self._traded and not self.position
                 and self._b2_end < closes_at <= self._cutoff):
             # a wrong-side break is ignored; we keep waiting for our side
+            broke = (self._bias > 0 and close > self._b2h) or (self._bias < 0 and close < self._b2l)
+            if self.entry_from_sl_pips:
+                if broke and self.wait_for_break:
+                    self._place_limit()
+                return
             fixed = self.sl_pips or None
             if self._bias > 0 and close > self._b2h:
                 self.buy(risk=self.risk, sl=None if fixed else self._b2l, sl_pips=fixed,

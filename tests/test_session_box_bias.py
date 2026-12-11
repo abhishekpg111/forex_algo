@@ -128,3 +128,23 @@ def test_fixed_stop_in_pips():
     t = run(df, sl_pips=5).trades.iloc[0]
     assert t.SL == pytest.approx(t.EntryPrice - 0.0005)
     assert t.TP == pytest.approx(t.EntryPrice + 0.0015)
+
+
+def test_limit_entry_5_pips_from_box2_stop_after_break():
+    # bearish: Box 2 1.1070-1.1090 high in Box 1; break below at 12:00, pullback to 1.1085 at 13:00
+    df = make_day((1.1000, 1.1100), (1.1070, 1.1090), events=[("12:00", 1.1065), ("13:00", 1.1086), ("14:00", 1.1060)])
+    t = run(df, entry_from_sl_pips=5).trades.iloc[0]
+    assert t.Side == "Short" and t.EntryPrice == pytest.approx(1.1085)   # 5 pips under the 1.1090 stop
+    assert t.SL == pytest.approx(1.1090) and t.TP == pytest.approx(1.1085 - 0.0015)
+    assert t.EntryTime == pd.Timestamp("2024-01-02 13:00", tz=IST)
+
+
+def test_limit_entry_without_waiting_and_expiry():
+    # no break needed: price rises back to 1.1086 at 12:00 -> filled
+    df = make_day((1.1000, 1.1100), (1.1070, 1.1090), events=[("12:00", 1.1086), ("13:00", 1.1060)])
+    assert len(run(df, entry_from_sl_pips=5, wait_for_break=False).trades) == 1
+    # waiting for a break: there is none, so no trade
+    assert run(df, entry_from_sl_pips=5).trades.empty
+    # pullback only after the 16:00 cut-off -> expired
+    df = make_day((1.1000, 1.1100), (1.1070, 1.1090), events=[("12:00", 1.1065), ("16:30", 1.1086)])
+    assert run(df, entry_from_sl_pips=5).trades.empty

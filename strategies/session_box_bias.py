@@ -4,6 +4,9 @@ import pandas as pd
 from backtester import Strategy
 
 IST = "Asia/Kolkata"
+# Limit-entry distance from the Box 2 stop, per pair, in MetaTrader points (10 points = 1 pip).
+# Scaled from AUDUSD's 50 points by each pair's typical Box 2 height (Jun-Dec 2026).
+SUGGESTED_POINTS = "EURUSD=50,GBPUSD=59,USDJPY=95,USDCHF=45,AUDUSD=50,USDCAD=46,NZDUSD=46"
 
 
 def _minutes(hhmm: str) -> int:
@@ -27,6 +30,8 @@ class SessionBoxBias(Strategy):
     sl_pips = 0.0            # fixed stop-loss in pips from entry; 0 = stop at the other side of Box 2
     entry_from_sl_pips = 0.0 # >0: limit entry this many pips inside the Box 2 stop (e.g. 5 = 50 points);
                              # 0: market entry on the breakout candle's close
+    entry_points = ""        # per-pair limit distance in points, e.g. "AUDUSD=50,EURUSD=60"; a pair
+                             # listed here overrides entry_from_sl_pips (see SUGGESTED_POINTS)
     wait_for_break = True    # limit entry only: place it after a candle closes beyond Box 2 (True)
                              # or straight after Box 2 completes (False)
     risk = 0.01              # 1% of equity lost if the stop is hit
@@ -48,6 +53,11 @@ class SessionBoxBias(Strategy):
         self._session = np.asarray(shifted.normalize().tz_localize(None).as_unit("ns").asi8)
         self._minute = np.asarray(shifted.hour * 60 + shifted.minute)
         self._cur = None
+        self._offset_pips = self.entry_from_sl_pips
+        for item in filter(None, (x.strip() for x in self.entry_points.split(","))):
+            pair, _, pts = item.partition("=")
+            if pair.strip().upper().replace("/", "") == self.pair:
+                self._offset_pips = float(pts) / 10
 
     def _new_session(self, key):
         self._cur = key
@@ -78,8 +88,8 @@ class SessionBoxBias(Strategy):
                      extend_to=day + pd.Timedelta(minutes=self._cutoff))
 
     def _place_limit(self):
-        """Limit entry `entry_from_sl_pips` inside Box 2's far side; stop at that side."""
-        off = self.entry_from_sl_pips * self.pip
+        """Limit entry `_offset_pips` inside Box 2's far side; stop at that side."""
+        off = self._offset_pips * self.pip
         if self._bias > 0:
             self.buy(risk=self.risk, limit=self._b2l + off, sl=self._b2l, rr=self.rr, tag="Bullish")
         else:
@@ -101,7 +111,7 @@ class SessionBoxBias(Strategy):
 
         if not self._decided and closes_at >= self._b2_end:
             self._decide()
-            if self._bias and self.entry_from_sl_pips and not self.wait_for_break:
+            if self._bias and self._offset_pips and not self.wait_for_break:
                 self._place_limit()
                 return
 
@@ -116,7 +126,7 @@ class SessionBoxBias(Strategy):
                 and self._b2_end < closes_at <= self._cutoff):
             # a wrong-side break is ignored; we keep waiting for our side
             broke = (self._bias > 0 and close > self._b2h) or (self._bias < 0 and close < self._b2l)
-            if self.entry_from_sl_pips:
+            if self._offset_pips:
                 if broke and self.wait_for_break:
                     self._place_limit()
                 return

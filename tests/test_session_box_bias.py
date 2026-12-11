@@ -148,3 +148,12 @@ def test_limit_entry_without_waiting_and_expiry():
     # pullback only after the 16:00 cut-off -> expired
     df = make_day((1.1000, 1.1100), (1.1070, 1.1090), events=[("12:00", 1.1065), ("16:30", 1.1086)])
     assert run(df, entry_from_sl_pips=5).trades.empty
+
+
+def test_per_pair_entry_points():
+    df = make_day((1.1000, 1.1100), (1.1070, 1.1090), events=[("12:00", 1.1065), ("13:00", 1.1086), ("14:00", 1.1060)])
+    t = run(df, entry_points="AUDUSD=50,EURUSD=40").trades.iloc[0]   # 40 points = 4 pips
+    assert t.EntryPrice == pytest.approx(1.1090 - 0.0004)
+    # pair not listed -> breakout entry (entry_from_sl_pips = 0)
+    t = run(df, entry_points="AUDUSD=50").trades.iloc[0]
+    assert t.EntryTime == pd.Timestamp("2024-01-02 12:05", tz=IST)

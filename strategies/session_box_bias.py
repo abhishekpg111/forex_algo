@@ -19,7 +19,12 @@ class SessionBoxBias(Strategy):
 
     _timezone = IST          # show the report in IST
 
-    # Times are IST (HH:MM)
+    # Times are IST (HH:MM) for the season named by `times_for`. In the other season every
+    # time moves one hour, following the market's clocks (`dst_zone`):
+    #   times_for="winter": in summer 06:30 -> 05:30, ..., 02:30 -> 01:30 IST
+    #   times_for="summer": in winter 06:30 -> 07:30, ..., 02:30 -> 03:30 IST
+    dst_zone = "Europe/London"   # "America/New_York" to follow US clocks, "" for fixed IST times
+    times_for = "winter"
     box1_start = "06:30"
     box1_end = "10:30"
     box2_end = "11:30"
@@ -50,7 +55,20 @@ class SessionBoxBias(Strategy):
 
         # Session = the 24h starting at box1_start. For each bar: its session's start
         # time and how many minutes into the session the bar opens.
-        shifted = idx - pd.Timedelta(minutes=start)
+        # In summer the whole schedule runs an hour earlier in IST: add that hour to the
+        # clock so 05:30 IST reads as 06:30.
+        self._dst = np.zeros(len(idx), dtype="int64")
+        if self.dst_zone:
+            utc = idx.tz_convert("UTC").tz_localize(None)
+            offset = (idx.tz_convert(self.dst_zone).tz_localize(None) - utc) // pd.Timedelta(minutes=1)
+            standard = min(pd.Timestamp(f"2001-{m}-15", tz=self.dst_zone).utcoffset()
+                           for m in (1, 7)) // pd.Timedelta(minutes=1)
+            self._dst = np.asarray(offset - standard, dtype="int64")
+            if self.times_for.lower() == "summer":
+                self._dst -= 60
+            elif self.times_for.lower() != "winter":
+                raise ValueError('times_for must be "winter" or "summer"')
+        shifted = idx + pd.to_timedelta(self._dst, unit="min") - pd.Timedelta(minutes=start)
         self._session = np.asarray(shifted.normalize().tz_localize(None).as_unit("ns").asi8)
         self._minute = np.asarray(shifted.hour * 60 + shifted.minute)
         self._cur = None
@@ -82,7 +100,8 @@ class SessionBoxBias(Strategy):
             self._bias = 1 if top_gap > bottom_gap else -1
             label = "Bullish" if self._bias > 0 else "Bearish"
         # draw the boxes (times in IST)
-        day = pd.Timestamp(self._cur).tz_localize(IST) + pd.Timedelta(minutes=_minutes(self.box1_start))
+        day = (pd.Timestamp(self._cur).tz_localize(IST)
+               + pd.Timedelta(minutes=_minutes(self.box1_start) - int(self._dst[self.i])))
         b1_end = day + pd.Timedelta(minutes=self._b1_end)
         b2_end = day + pd.Timedelta(minutes=self._b2_end)
         self.add_box(day, b1_end, self._b1h, self._b1l, label="Box 1", color="#2962FF")

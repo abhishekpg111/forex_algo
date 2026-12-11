@@ -168,3 +168,40 @@ def test_breakout_needs_5_consecutive_closes():
     assert t.EntryTime == pd.Timestamp("2024-01-02 12:50", tz=IST)   # after the 12:45 candle, the 5th in a row
     assert len(run(df, confirm_candles=6).trades) == 1                 # 12:50 is the 6th
     assert run(df, confirm_candles=7).trades.empty
+
+
+def _to_summer(df):
+    """Move a 2 Jan day to 2 Jul (UK summer time) and one hour earlier in IST."""
+    df = df.copy()
+    df.index = df.index + pd.Timedelta(days=182) - pd.Timedelta(hours=1)
+    return df
+
+
+def test_summer_time_moves_all_times_one_hour_earlier_in_ist():
+    df = _to_summer(make_day((1.1000, 1.1100), (1.1010, 1.1030), events=[("12:00", 1.1035)]))
+    r = run(df)
+    assert len(r.trades) == 1
+    t = r.trades.iloc[0]
+    assert t.Side == "Long" and t.SL == pytest.approx(1.1010)
+    assert t.EntryTime == pd.Timestamp("2024-07-02 11:05", tz=IST)
+    assert t.ExitTime == pd.Timestamp("2024-07-03 01:30", tz=IST)
+    box1, box2 = r.boxes[0], r.boxes[1]
+    assert box1.start == pd.Timestamp("2024-07-02 05:30", tz=IST)
+    assert box2.end == pd.Timestamp("2024-07-02 10:30", tz=IST)
+
+
+def test_dst_zone_off_keeps_fixed_ist_times():
+    df = _to_summer(make_day((1.1000, 1.1100), (1.1010, 1.1030), events=[("12:00", 1.1035)]))
+    r = run(df, dst_zone="")
+    # boxes read at the winter IST times, which no longer match the data -> different trade or none
+    assert not len(r.trades) or r.trades.iloc[0].EntryTime != pd.Timestamp("2024-07-02 11:05", tz=IST)
+
+
+def test_times_for_summer_moves_winter_one_hour_later():
+    df = make_day((1.1000, 1.1100), (1.1010, 1.1030), events=[("12:00", 1.1035)])
+    df.index = df.index + pd.Timedelta(hours=1)          # same day, winter, one hour later in IST
+    r = run(df, times_for="summer")
+    t = r.trades.iloc[0]
+    assert t.EntryTime == pd.Timestamp("2024-01-02 13:05", tz=IST)
+    assert t.ExitTime == pd.Timestamp("2024-01-03 03:30", tz=IST)
+    assert r.boxes[0].start == pd.Timestamp("2024-01-02 07:30", tz=IST)

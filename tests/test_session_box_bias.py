@@ -1,0 +1,123 @@
+"""SessionBoxBias on hand-made 5-minute days (times below are IST)."""
+
+import os
+import sys
+
+import pandas as pd
+import pytest
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from backtester import Backtest  # noqa: E402
+from strategies.session_box_bias import SessionBoxBias  # noqa: E402
+
+IST = "Asia/Kolkata"
+SPREAD = 0.0001
+
+
+def make_day(box1, box2, events=(), base=None):
+    """
+    5-minute bars for 2024-01-02 05:30 IST to 2024-01-03 04:00 IST.
+    box1 / box2: (low, high) reached inside each window; elsewhere price sits at `base`.
+    events: list of ("HH:MM" IST, close) – that bar closes at `close` (and its range covers it).
+    """
+    idx = pd.date_range("2024-01-02 05:30", "2024-01-03 04:00", freq="5min", tz=IST).tz_convert("UTC")
+    base = base if base is not None else (box2[0] + box2[1]) / 2
+    ev = {pd.Timestamp(f"2024-01-02 {t}", tz=IST) if t >= "05:30" else pd.Timestamp(f"2024-01-03 {t}", tz=IST): c
+          for t, c in events}
+    rows, price = [], base
+    for t in idx:
+        local = t.tz_convert(IST)
+        hm = local.strftime("%H:%M")
+        o = price
+        if local.date() == pd.Timestamp("2024-01-02").date() and "06:30" <= hm < "10:30":
+            lo, hi = box1
+            c = (box2[0] + box2[1]) / 2
+            h, l = (hi, lo) if hm == "08:00" else (max(o, c), min(o, c))
+        elif local.date() == pd.Timestamp("2024-01-02").date() and "10:30" <= hm < "11:30":
+            lo, hi = box2
+            c = (lo + hi) / 2
+            h, l = (hi, lo) if hm == "11:00" else (max(o, c), min(o, c))
+        else:
+            c = ev.get(local, price)
+            h, l = max(o, c), min(o, c)
+        rows.append((o, h, l, c))
+        price = c
+    df = pd.DataFrame(rows, index=idx, columns=["Open", "High", "Low", "Close"])
+    df["Volume"] = 1.0
+    for col in ("Open", "High", "Low", "Close"):
+        df["Ask" + col] = df[col] + SPREAD
+    return df
+
+
+def run(df, **params):
+    return Backtest(df, SessionBoxBias, "EURUSD", interval="5m").run(params)
+
+
+def test_bullish_box2_low_in_box1_buys_top_break_with_1_to_3():
+    # Box 1 1.1000-1.1100; Box 2 1.1010-1.1030 sits low -> top gap 70p > bottom gap 10p
+    df = make_day((1.1000, 1.1100), (1.1010, 1.1030), events=[("12:00", 1.1035)])
+    r = run(df)
+    assert len(r.trades) == 1
+    t = r.trades.iloc[0]
+    assert t.Side == "Long" and t.Tag == "Bullish"
+    assert t.EntryTime == pd.Timestamp("2024-01-02 12:05", tz=IST)   # next candle's open
+    assert t.EntryPrice == pytest.approx(1.1035 + SPREAD)              # ask
+    assert t.SL == pytest.approx(1.1010)                                # Box 2 bottom
+    assert t.TP == pytest.approx(t.EntryPrice + 3 * (t.EntryPrice - 1.1010))
+    # never hits stop or target -> closed by the 02:30 time exit
+    assert t.ExitReason == "Time exit"
+    assert t.ExitTime == pd.Timestamp("2024-01-03 02:30", tz=IST)
+
+
+def test_bearish_box2_high_in_box1_sells_bottom_break():
+    df = make_day((1.1000, 1.1100), (1.1070, 1.1090), events=[("13:00", 1.1065)])
+    t = run(df).trades.iloc[0]
+    assert t.Side == "Short" and t.SL == pytest.approx(1.1090)
+    assert t.EntryPrice == pytest.approx(1.1065)                         # bid
+    assert t.TP == pytest.approx(1.1065 - 3 * (1.1090 - 1.1065))
+
+
+def test_box2_in_the_middle_means_no_trade():
+    df = make_day((1.1000, 1.1100), (1.1040, 1.1060), events=[("12:00", 1.1070)])
+    r = run(df)
+    assert r.trades.empty
+    assert any("No trade" in (b.label or "") for b in r.boxes)
+
+
+def test_break_after_cutoff_is_ignored():
+    df = make_day((1.1000, 1.1100), (1.1010, 1.1030), events=[("16:00", 1.1040)])  # closes 16:05
+    assert run(df).trades.empty
+    df = make_day((1.1000, 1.1100), (1.1010, 1.1030), events=[("15:55", 1.1040)])  # closes 16:00
+    assert len(run(df).trades) == 1
+
+
+def test_wrong_side_break_is_ignored_then_trade_on_our_side():
+    df = make_day((1.1000, 1.1100), (1.1010, 1.1030),
+                  events=[("12:00", 1.1005), ("12:30", 1.1020), ("13:00", 1.1040)])
+    t = run(df).trades.iloc[0]
+    assert t.Side == "Long" and t.EntryTime == pd.Timestamp("2024-01-02 13:05", tz=IST)
+
+
+def test_box2_completely_below_box1_is_bullish():
+    df = make_day((1.1000, 1.1100), (1.0950, 1.0980), events=[("12:00", 1.0990)])
+    t = run(df).trades.iloc[0]
+    assert t.Side == "Long" and t.SL == pytest.approx(1.0950)
+
+
+def test_target_hit_and_one_trade_per_day():
+    entry = 1.1035 + SPREAD
+    tp = entry + 3 * (entry - 1.1010)
+    df = make_day((1.1000, 1.1100), (1.1010, 1.1030),
+                  events=[("12:00", 1.1035), ("13:00", tp + 0.0005), ("14:00", 1.1020), ("15:00", 1.1050)])
+    r = run(df)
+    assert len(r.trades) == 1
+    t = r.trades.iloc[0]
+    assert t.ExitReason == "Take profit" and t.R == pytest.approx(3.0)
+
+
+def test_risk_is_one_percent_at_stop():
+    df = make_day((1.1000, 1.1100), (1.1010, 1.1030), events=[("12:00", 1.1035), ("13:00", 1.1000)])
+    t = run(df).trades.iloc[0]
+    assert t.ExitReason == "Stop loss"
+    assert t.PnL == pytest.approx(-100, abs=3)   # 1% of 10,000 (lot rounding)

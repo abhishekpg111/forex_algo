@@ -1,0 +1,103 @@
+import numpy as np
+import pandas as pd
+
+from backtester import Strategy
+
+IST = "Asia/Kolkata"
+
+
+def _minutes(hhmm: str) -> int:
+    h, m = hhmm.split(":")
+    return int(h) * 60 + int(m)
+
+
+class SessionBoxBias(Strategy):
+    """Two IST session boxes (06:30-10:30 and 10:30-11:30): trade the Box 2 breakout toward the side of Box 1 with more room, stop at the other side of Box 2, target 1:3."""
+
+    _timezone = IST          # show the report in IST
+
+    # Times are IST (HH:MM)
+    box1_start = "06:30"
+    box1_end = "10:30"
+    box2_end = "11:30"
+    entry_cutoff = "16:00"   # last 5-minute candle CLOSE that can trigger an entry
+    exit_time = "02:30"      # close any open trade at this time (next morning)
+    middle_pct = 0.20        # no trade if the two gaps differ by less than this share of Box 1's height
+    rr = 3.0                 # target = rr x risk (1:3)
+    risk = 0.01              # 1% of equity lost if the stop is hit
+
+    def init(self):
+        idx = self.data.index.tz_convert(IST)       # full index during init (clock only, no prices)
+        step = pd.Series(idx).diff().median()
+        self._bar = int(step.total_seconds() // 60)
+        start = _minutes(self.box1_start)
+        rel = lambda hhmm: (_minutes(hhmm) - start) % 1440   # minutes after Box 1 opens
+        self._b1_end, self._b2_end = rel(self.box1_end), rel(self.box2_end)
+        self._cutoff, self._exit = rel(self.entry_cutoff), rel(self.exit_time)
+        if not (0 < self._b1_end < self._b2_end < self._cutoff < self._exit):
+            raise ValueError("Times must run box1_start < box1_end < box2_end < entry_cutoff < exit_time")
+
+        # Session = the 24h starting at box1_start. For each bar: its session's start
+        # time and how many minutes into the session the bar opens.
+        shifted = idx - pd.Timedelta(minutes=start)
+        self._session = np.asarray(shifted.normalize().tz_localize(None).as_unit("ns").asi8)
+        self._minute = np.asarray(shifted.hour * 60 + shifted.minute)
+        self._cur = None
+
+    def _new_session(self, key):
+        self._cur = key
+        self._b1h = self._b2h = -np.inf
+        self._b1l = self._b2l = np.inf
+        self._bias = 0        # +1 bullish, -1 bearish, 0 none / not decided
+        self._decided = False
+        self._traded = False
+
+    def _decide(self):
+        self._decided = True
+        if not (np.isfinite(self._b1h) and np.isfinite(self._b2h)):
+            return
+        top_gap = self._b1h - self._b2h        # room from Box 2 top up to Box 1 top
+        bottom_gap = self._b2l - self._b1l     # room from Box 2 bottom down to Box 1 bottom
+        height = self._b1h - self._b1l
+        if height <= 0 or abs(top_gap - bottom_gap) < self.middle_pct * height:
+            label = "No trade (middle)"
+        else:
+            self._bias = 1 if top_gap > bottom_gap else -1
+            label = "Bullish" if self._bias > 0 else "Bearish"
+        # draw the boxes (times in IST)
+        day = pd.Timestamp(self._cur).tz_localize(IST) + pd.Timedelta(minutes=_minutes(self.box1_start))
+        b1_end = day + pd.Timedelta(minutes=self._b1_end)
+        b2_end = day + pd.Timedelta(minutes=self._b2_end)
+        self.add_box(day, b1_end, self._b1h, self._b1l, label="Box 1", color="#2962FF")
+        self.add_box(b1_end, b2_end, self._b2h, self._b2l, label=f"Box 2 · {label}", color="#FF6D00",
+                     extend_to=day + pd.Timedelta(minutes=self._cutoff))
+
+    def next(self):
+        i = self.i
+        if self._session[i] != self._cur:
+            self._new_session(self._session[i])
+        m = self._minute[i]                 # bar open, minutes into the session
+        closes_at = m + self._bar           # bar close, minutes into the session
+        high, low, close = self.data.High[-1], self.data.Low[-1], self.data.Close[-1]
+
+        if m < self._b1_end:
+            self._b1h, self._b1l = max(self._b1h, high), min(self._b1l, low)
+        elif m < self._b2_end:
+            self._b2h, self._b2l = max(self._b2h, high), min(self._b2l, low)
+
+        if not self._decided and closes_at >= self._b2_end:
+            self._decide()
+
+        if self.position and closes_at >= self._exit:
+            self.close("Time exit")          # time exit, fills at the next candle's open
+            return
+
+        if (self._bias and not self._traded and not self.position
+                and self._b2_end < closes_at <= self._cutoff):
+            # a wrong-side break is ignored; we keep waiting for our side
+            if self._bias > 0 and close > self._b2h:
+                self.buy(risk=self.risk, sl=self._b2l, rr=self.rr, tag="Bullish")
+                self._traded = True
+            elif self._bias < 0 and close < self._b2l:
+                self.sell(risk=self.risk, sl=self._b2h, rr=self.rr, tag="Bearish")
+                self._traded = True

@@ -38,6 +38,8 @@ class BacktestResult:
         self.params = strategy.current_params()
         self.settings = dict(bt.settings)
         self.indicators = strategy._indicators
+        self.boxes = strategy._boxes
+        self.timezone = type(strategy)._timezone or "UTC"
         self.currency = self.settings["account_currency"]
         spread = (bt.df["AskClose"] - bt.df["Close"]) / bt.pip
         self.settings["median_spread_pips"] = float(spread.median())
@@ -45,17 +47,19 @@ class BacktestResult:
         eq = pd.Series(equity, index=bt.df.index, name="Equity")
         self.equity = pd.concat([eq, pd.Series(balance, index=bt.df.index, name="Balance"),
                                  drawdown(eq)], axis=1)
-        self.trades = self._trades_frame(bt.closed_trades, bt.pip)
+        self.trades = self._trades_frame(bt.closed_trades, bt.pip, bt.conv)
         self.rejected = pd.DataFrame(bt.rejected, columns=["time", "side", "reason"])
         initial = self.settings["cash"]
         self.stats = compute_stats(eq, self.trades, bt.df, initial, len(bt.rejected))
         self.monthly = monthly_returns(eq, initial)
 
     @staticmethod
-    def _trades_frame(trades, pip: float) -> pd.DataFrame:
+    def _trades_frame(trades, pip: float, conv) -> pd.DataFrame:
         rows = []
         for t in sorted(trades, key=lambda t: (t.entry_bar, t.id)):
-            risk = abs(t.entry_price - t.initial_sl) if t.initial_sl is not None else math.nan
+            # R = net profit / money at risk at entry (stop distance x size, in account currency)
+            risk = (abs(t.entry_price - t.initial_sl) * t.units * conv[t.entry_bar]
+                    if t.initial_sl is not None else math.nan)
             move = t.side * (t.exit_price - t.entry_price)
             rows.append({
                 "ID": t.id, "Side": "Long" if t.side > 0 else "Short",
@@ -64,7 +68,7 @@ class BacktestResult:
                 "ExitTime": t.exit_time, "ExitPrice": t.exit_price,
                 "SL": t.initial_sl, "TP": t.tp, "ExitReason": t.exit_reason,
                 "Pips": move / pip, "PnL": t.pl,
-                "R": move / risk if risk and not math.isnan(risk) else math.nan,
+                "R": t.pl / risk if risk and not math.isnan(risk) else math.nan,
                 "Commission": t.entry_commission + t.exit_commission,
                 "Duration": t.exit_time - t.entry_time, "Bars": t.exit_bar - t.entry_bar,
                 "EntryBar": t.entry_bar, "ExitBar": t.exit_bar, "Tag": t.tag,
@@ -81,10 +85,14 @@ class BacktestResult:
                 for sec, items in SECTIONS.items() for name, kind in items]
         return pd.DataFrame(rows, columns=["Section", "Statistic", "Value"]).set_index(["Section", "Statistic"])
 
-    def save_report(self, path: str, max_chart_candles: int = 30_000) -> str:
-        """Write a self-contained HTML report (works offline). Returns the path."""
+    def save_report(self, path: str, tz: str | None = None, max_chart_candles: int = 80_000) -> str:
+        """
+        Write a self-contained HTML report (works offline). Returns the path.
+        tz: timezone for all times in the report, e.g. "Asia/Kolkata" (default: the
+        strategy's _timezone, else UTC).
+        """
         from .report import build_report
-        html = build_report(self, max_chart_candles=max_chart_candles)
+        html = build_report(self, tz=tz or self.timezone, max_chart_candles=max_chart_candles)
         with open(path, "w", encoding="utf-8") as f:
             f.write(html)
         return path

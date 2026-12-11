@@ -38,6 +38,7 @@ def main() -> None:
     ap.add_argument("--commission", type=float, default=0.0,
                     help="commission per standard lot per side, in account currency")
     ap.add_argument("--cache-dir", default="data")
+    ap.add_argument("--tz", help="timezone for report times, e.g. Asia/Kolkata (default: strategy's, else UTC)")
     ap.add_argument("--report", help="report path (default: reports/<strategy>_<pair>_<interval>.html)")
     ap.add_argument("--trades-csv", help="also save the trade list as CSV")
     ap.add_argument("--open", action="store_true", help="open the report in a browser")
@@ -68,7 +69,7 @@ def main() -> None:
 
     path = a.report or os.path.join("reports", f"{a.strategy}_{a.pair.upper()}_{a.interval}.html")
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
-    result.save_report(path)
+    result.save_report(path, tz=a.tz)
     print(f"\nReport: {os.path.abspath(path)}")
     if a.trades_csv:
         result.trades.to_csv(a.trades_csv, index=False)

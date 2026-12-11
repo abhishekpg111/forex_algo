@@ -32,9 +32,38 @@ TV_INTERVAL = {"1m": "1m", "2m": "2m", "3m": "3m", "5m": "5m", "10m": "10m", "15
                "6h": "6h", "12h": "12h", "1d": "1D", "1wk": "1W", "1mo": "1M"}
 
 
-def _unix(index: pd.DatetimeIndex) -> list[int]:
-    idx = index if index.tz is not None else index.tz_localize("UTC")
-    return (idx.as_unit("ns").asi8 // 1_000_000_000).tolist()
+def _utc(index: pd.DatetimeIndex) -> pd.DatetimeIndex:
+    return index.tz_convert("UTC") if index.tz is not None else index.tz_localize("UTC")
+
+
+def _unix(index: pd.DatetimeIndex, tz: str = "UTC") -> list[int]:
+    """Unix seconds, shifted so the chart (which always shows UTC) displays local `tz` time."""
+    idx = _utc(pd.DatetimeIndex(index))
+    secs = idx.as_unit("ns").asi8 // 1_000_000_000
+    if tz != "UTC":
+        local = idx.tz_convert(tz)
+        offset = (local.tz_localize(None) - idx.tz_localize(None)).total_seconds().astype("int64")
+        secs = secs + np.asarray(offset)
+    return [int(x) for x in secs]
+
+
+def _local(ts, tz: str) -> pd.Timestamp:
+    t = pd.Timestamp(ts)
+    t = t.tz_localize("UTC") if t.tzinfo is None else t
+    return t.tz_convert(tz)
+
+
+def _tz_label(tz: str, sample) -> str:
+    if tz == "UTC":
+        return "UTC"
+    abbr = _local(sample, tz).strftime("%Z")
+    return abbr if abbr and not abbr.startswith(("+", "-")) else tz
+
+
+def _hex_rgba(color: str, alpha: float) -> str:
+    c = color.lstrip("#")
+    r, g, b = int(c[0:2], 16), int(c[2:4], 16), int(c[4:6], 16)
+    return f"rgba({r},{g},{b},{alpha})"
 
 
 def _clean(values, decimals: int = 6) -> list:
@@ -55,7 +84,7 @@ def _esc(x) -> str:
     return html.escape(str(x))
 
 
-def _chart_payload(r: "BacktestResult", max_candles: int) -> dict:
+def _chart_payload(r: "BacktestResult", max_candles: int, tz: str = "UTC") -> dict:
     df = r.data
     n = len(df)
     k = max(1, math.ceil(n / max_candles))
@@ -68,7 +97,7 @@ def _chart_payload(r: "BacktestResult", max_candles: int) -> dict:
         bars.index = df.index[np.searchsorted(group, bars.index)]
     else:
         bars = df
-    times = _unix(bars.index)
+    times = _unix(bars.index, tz)
     d = r.decimals + 1
 
     def reduce(arr: np.ndarray) -> list:
@@ -101,6 +130,17 @@ def _chart_payload(r: "BacktestResult", max_candles: int) -> dict:
                         "text": (f"{t.Pips:+.1f}p" if show_text else ""), "id": f"x{t.ID}"})
     markers.sort(key=lambda m: m["time"])
 
+    boxes = []
+    utc_index = _utc(df.index)
+    def bar_of(ts):
+        t = _local(ts, "UTC")
+        return int(utc_index.searchsorted(t, side="left")) // k
+    for bi, b in enumerate(r.boxes):
+        color = b.color or SERIES_COLORS[0]
+        boxes.append({"s": bar_of(b.start), "e": bar_of(b.end), "top": b.top, "bottom": b.bottom,
+                      "x": bar_of(b.extend_to) if b.extend_to is not None else None,
+                      "label": b.label or "", "color": color, "fill": _hex_rgba(color, 0.10)})
+
     eq = r.equity
     step = max(1, math.ceil(len(eq) / 6000))
     sel = np.r_[np.arange(0, len(eq), step), len(eq) - 1]
@@ -111,7 +151,8 @@ def _chart_payload(r: "BacktestResult", max_candles: int) -> dict:
         "l": _clean(bars["Low"], d), "c": _clean(bars["Close"], d),
         "v": _clean(bars["Volume"], 2),
         "indicators": inds, "markers": markers,
-        "eq_t": [int(x) for x in np.array(_unix(eq.index))[sel]],
+        "eq_t": [int(x) for x in np.array(_unix(eq.index, tz))[sel]],
+        "boxes": boxes,
         "eq": _clean(eq["Equity"].to_numpy()[sel], 2),
         "dd": _clean(eq["DrawdownPct"].to_numpy()[sel], 3),
         "decimals": r.decimals,
@@ -174,7 +215,7 @@ def _monthly_table(r: "BacktestResult") -> str:
     return f"<table class='monthly'><thead><tr><th></th>{head}</tr></thead><tbody>{''.join(body)}</tbody></table>"
 
 
-def _trades_table(r: "BacktestResult") -> str:
+def _trades_table(r: "BacktestResult", tz: str = "UTC") -> str:
     if r.trades.empty:
         return "<p class='muted'>No trades.</p>"
     d, cur, k = r.decimals, r.currency, 1
@@ -187,8 +228,8 @@ def _trades_table(r: "BacktestResult") -> str:
             f"<td class='num'>{t.ID}</td>"
             f"<td><span class='side {t.Side.lower()}'>{t.Side}</span></td>"
             f"<td class='num'>{t.Lots:.2f}</td>"
-            f"<td>{t.EntryTime:%Y-%m-%d %H:%M}</td><td class='num'>{t.EntryPrice:.{d}f}</td>"
-            f"<td>{t.ExitTime:%Y-%m-%d %H:%M}</td><td class='num'>{t.ExitPrice:.{d}f}</td>"
+            f"<td>{_local(t.EntryTime, tz):%Y-%m-%d %H:%M}</td><td class='num'>{t.EntryPrice:.{d}f}</td>"
+            f"<td>{_local(t.ExitTime, tz):%Y-%m-%d %H:%M}</td><td class='num'>{t.ExitPrice:.{d}f}</td>"
             f"<td>{_esc(t.ExitReason)}</td>"
             f"<td class='num {pl_cls}'>{t.Pips:+.1f}</td>"
             f"<td class='num {pl_cls}'>{t.PnL:+,.2f}</td>"
@@ -209,10 +250,11 @@ def _rejected_table(r: "BacktestResult") -> str:
             f"grouped by reason.</p><table class='plain'><tr><th>Reason</th><th>Count</th></tr>{rows}</table></section>")
 
 
-def build_report(r: "BacktestResult", max_chart_candles: int = 30_000) -> str:
+def build_report(r: "BacktestResult", tz: str = "UTC", max_chart_candles: int = 80_000) -> str:
     with open(os.path.join(ASSETS, "lightweight-charts.standalone.production.js"), encoding="utf-8") as f:
         lwc = f.read()
-    payload = _chart_payload(r, max_chart_candles)
+    payload = _chart_payload(r, max_chart_candles, tz)
+    tzl = _tz_label(tz, r.stats["Start"])
     pair = f"{r.pair[:3]}/{r.pair[3:]}"
     tf = TV_INTERVAL.get(r.interval or "", r.interval or "")
     s, st = r.stats, r.settings
@@ -287,7 +329,7 @@ footer a {{ color:var(--accent); }}
 <body><div class="wrap">
 <header>
   <h1>{_esc(r.strategy_name)} · {_esc(pair)} · {_esc(tf)}</h1>
-  <div class="sub">{desc}{' · ' if desc else ''}{_esc(format_value(s['Start'], 'date'))} → {_esc(format_value(s['End'], 'date'))} UTC</div>
+  <div class="sub">{desc}{' · ' if desc else ''}{_esc(format_value(_local(s['Start'], tz), 'date'))} → {_esc(format_value(_local(s['End'], tz), 'date'))} {_esc(tzl)}</div>
   <div class="chips"><span class="chip">Parameters: <b>{_esc(params)}</b></span>
   <span class="chip">{_esc(costs)}</span></div>
 </header>
@@ -298,7 +340,7 @@ footer a {{ color:var(--accent); }}
   <h2>Price and trades</h2>
   <div class="chart-box"><div id="price-legend" class="legend"></div><div id="price"></div></div>
   {group_note}
-  <p class="muted note">Bid prices. ▲ buy and ▼ sell entries, ● exits. Click a row in the trade list to jump to that trade.</p>
+  <p class="muted note">Bid prices, times in {_esc(tzl)}. ▲ buy and ▼ sell entries, ● exits. Click a row in the trade list to jump to that trade.</p>
 </section>
 
 <section class="card">
@@ -312,7 +354,7 @@ footer a {{ color:var(--accent); }}
 
 <section class="card"><h2>Monthly returns</h2>{_monthly_table(r)}</section>
 
-<section class="card" id="trades-card"><h2>Trades</h2>{_trades_table(r)}</section>
+<section class="card" id="trades-card"><h2>Trades <span class="muted" style="font-weight:400;font-size:13px">· times in {_esc(tzl)}</span></h2>{_trades_table(r, tz)}</section>
 
 {_rejected_table(r)}
 
@@ -358,6 +400,53 @@ vol.priceScale().applyOptions({{ scaleMargins: {{ top: 0.82, bottom: 0 }} }});
 vol.setData(D.t.map((t, i) => ({{ time: t, value: D.v[i],
   color: D.c[i] >= D.o[i] ? 'rgba(8,153,129,0.35)' : 'rgba(242,54,69,0.35)' }})));
 L.createSeriesMarkers(candles, D.markers);
+
+// shaded boxes drawn by the strategy (e.g. session ranges)
+class BoxesPrimitive {{
+  constructor(boxes) {{ this.boxes = boxes; }}
+  attached(p) {{ this.chart = p.chart; this.series = p.series; }}
+  updateAllViews() {{}}
+  paneViews() {{
+    return [{{ zOrder: () => 'bottom', renderer: () => ({{ draw: t => this.draw(t) }}) }}];
+  }}
+  draw(target) {{
+    target.useBitmapCoordinateSpace(scope => {{
+      const ctx = scope.context, hr = scope.horizontalPixelRatio, vr = scope.verticalPixelRatio;
+      const ts = this.chart.timeScale(), vis = ts.getVisibleLogicalRange();
+      if (!vis) return;
+      // left edge of bar `idx` (the library only converts whole bar numbers)
+      const half = ts.options().barSpacing / 2;
+      const edge = idx => {{ const x = ts.logicalToCoordinate(idx); return x == null ? null : x - half; }};
+      for (const b of this.boxes) {{
+        const last = b.x != null ? b.x : b.e;
+        if (last < vis.from - 2 || b.s > vis.to + 2) continue;
+        const x1 = edge(b.s), x2 = edge(b.e);
+        const y1 = this.series.priceToCoordinate(b.top), y2 = this.series.priceToCoordinate(b.bottom);
+        if ([x1, x2, y1, y2].some(v => v == null)) continue;
+        ctx.fillStyle = b.fill;
+        ctx.fillRect(x1 * hr, y1 * vr, (x2 - x1) * hr, (y2 - y1) * vr);
+        ctx.strokeStyle = b.color; ctx.lineWidth = Math.max(1, Math.round(hr));
+        ctx.setLineDash([]);
+        ctx.strokeRect(x1 * hr, y1 * vr, (x2 - x1) * hr, (y2 - y1) * vr);
+        if (b.x != null) {{
+          const xe = edge(b.x);
+          if (xe != null) {{
+            ctx.setLineDash([4 * hr, 3 * hr]);
+            ctx.beginPath();
+            ctx.moveTo(x2 * hr, y1 * vr); ctx.lineTo(xe * hr, y1 * vr);
+            ctx.moveTo(x2 * hr, y2 * vr); ctx.lineTo(xe * hr, y2 * vr);
+            ctx.stroke(); ctx.setLineDash([]);
+          }}
+        }}
+        if (b.label && (x2 - x1) > 30) {{
+          ctx.font = `${{11 * vr}}px ${{FONT}}`; ctx.fillStyle = '#131722';
+          ctx.fillText(b.label, (x1 + 4) * hr, (y1 - 4) * vr);
+        }}
+      }}
+    }});
+  }}
+}}
+if (D.boxes.length) candles.attachPrimitive(new BoxesPrimitive(D.boxes));
 
 let pane = 0;
 const lines = D.indicators.map(ind => {{
@@ -416,7 +505,7 @@ const dateTxt = t => new Date(t * 1000).toISOString().slice(0, 16).replace('T', 
 function eqLegend(i) {{
   if (i == null) i = D.eq.length - 1;
   document.getElementById('equity-legend').innerHTML =
-    `<div class="row">Equity <span class="val"><b>${{money(D.eq[i])}} ${{D.currency}}</b></span> · ${{dateTxt(D.eq_t[i])}} UTC</div>`;
+    `<div class="row">Equity <span class="val"><b>${{money(D.eq[i])}} ${{D.currency}}</b></span> · ${{dateTxt(D.eq_t[i])}} {_esc(tzl)}</div>`;
   document.getElementById('dd-legend').innerHTML =
     `<div class="row">Drawdown <span class="val"><b>${{D.dd[i].toFixed(2)}}%</b></span></div>`;
 }}

@@ -104,6 +104,7 @@ class _Order:
     tp_pips: Optional[float] = None
     trail_pips: Optional[float] = None
     tag: Optional[str] = None
+    rr: Optional[float] = None    # take-profit at rr x the stop distance
 
 
 @dataclass
@@ -129,6 +130,7 @@ class Trade:
     pl: Optional[float] = None    # net profit in account currency (after commission)
     _bt: Any = field(default=None, repr=False)
     _close_requested: bool = field(default=False, repr=False)
+    _close_reason: str = field(default="Signal", repr=False)
     _trailed: bool = field(default=False, repr=False)
 
     @property
@@ -154,9 +156,10 @@ class Trade:
             return self.side * (self.exit_price - self.entry_price) / self._bt.pip
         return self.side * (self._bt._exit_price_now(self.side) - self.entry_price) / self._bt.pip
 
-    def close(self) -> None:
-        """Close this trade at the next bar's open."""
+    def close(self, reason: str = "Signal") -> None:
+        """Close this trade at the next bar's open. `reason` appears in the trade list."""
         self._close_requested = True
+        self._close_reason = reason
 
 
 class Position:
@@ -187,10 +190,10 @@ class Position:
         """Unrealised profit of open trades in account currency (before exit commission)."""
         return self._bt._unrealised()
 
-    def close(self) -> None:
+    def close(self, reason: str = "Signal") -> None:
         """Close every open trade at the next bar's open."""
         for t in self._bt.open_trades:
-            t.close()
+            t.close(reason)
 
     def __bool__(self) -> bool:
         return bool(self._bt.open_trades)
@@ -202,6 +205,17 @@ class Position:
 # --------------------------------------------------------------------------- #
 # Strategy base class
 # --------------------------------------------------------------------------- #
+
+@dataclass
+class _Box:
+    start: pd.Timestamp
+    end: pd.Timestamp
+    top: float
+    bottom: float
+    label: Optional[str]
+    color: Optional[str]
+    extend_to: Optional[pd.Timestamp]
+
 
 @dataclass
 class _IndicatorInfo:
@@ -259,9 +273,12 @@ class Strategy:
       self.closed_trades, self.equity, self.balance, self.pip, self.pair, self.i
     """
 
+    _timezone: Optional[str] = None   # default timezone for reports, e.g. "Asia/Kolkata"
+
     def __init__(self, bt: "Backtest", params: dict):
         self._bt = bt
         self._indicators: list[_IndicatorInfo] = []
+        self._boxes: list[_Box] = []
         allowed = self.get_params()
         for k, v in params.items():
             if k not in allowed:
@@ -339,7 +356,7 @@ class Strategy:
             risk: Optional[float] = None, sl: Optional[float] = None,
             tp: Optional[float] = None, sl_pips: Optional[float] = None,
             tp_pips: Optional[float] = None, trail_pips: Optional[float] = None,
-            tag: Optional[str] = None) -> None:
+            rr: Optional[float] = None, tag: Optional[str] = None) -> None:
         """
         Market buy at the next bar's open (ask price).
 
@@ -347,17 +364,18 @@ class Strategy:
         equity lost if the stop-loss is hit, e.g. 0.01 = 1%; needs sl or sl_pips).
         With none, the backtest's default_lots is used.
         Stops: sl/tp as prices, or sl_pips/tp_pips measured from the fill price.
+        rr: take-profit at rr times the stop distance from the fill price (rr=3 is 1:3).
         trail_pips: trailing stop distance in pips.
         """
-        self._bt._queue(_Order(+1, *self._size(units, lots, risk), sl, tp, sl_pips, tp_pips, trail_pips, tag))
+        self._bt._queue(_Order(+1, *self._size(units, lots, risk), sl, tp, sl_pips, tp_pips, trail_pips, tag, rr))
 
     def sell(self, units: Optional[float] = None, lots: Optional[float] = None,
              risk: Optional[float] = None, sl: Optional[float] = None,
              tp: Optional[float] = None, sl_pips: Optional[float] = None,
              tp_pips: Optional[float] = None, trail_pips: Optional[float] = None,
-             tag: Optional[str] = None) -> None:
+             rr: Optional[float] = None, tag: Optional[str] = None) -> None:
         """Market sell at the next bar's open (bid price). Same options as buy()."""
-        self._bt._queue(_Order(-1, *self._size(units, lots, risk), sl, tp, sl_pips, tp_pips, trail_pips, tag))
+        self._bt._queue(_Order(-1, *self._size(units, lots, risk), sl, tp, sl_pips, tp_pips, trail_pips, tag, rr))
 
     def _size(self, units, lots, risk=None):
         given = sum(x is not None for x in (units, lots, risk))
@@ -367,9 +385,19 @@ class Strategy:
             units = lots * STANDARD_LOT
         return units, risk
 
-    def close(self) -> None:
-        """Close every open trade at the next bar's open."""
-        self.position.close()
+    def close(self, reason: str = "Signal") -> None:
+        """Close every open trade at the next bar's open. `reason` appears in the trade list."""
+        self.position.close(reason)
+
+    def add_box(self, start, end, top: float, bottom: float, label: Optional[str] = None,
+                color: Optional[str] = None, extend_to=None) -> None:
+        """
+        Draw a shaded box on the report's price chart from `start` to `end` (times)
+        between `top` and `bottom`. `extend_to` continues its top and bottom as dashed
+        lines up to that time. `color` is a hex colour like "#2962FF".
+        """
+        self._boxes.append(_Box(pd.Timestamp(start), pd.Timestamp(end), float(top), float(bottom),
+                                label, color, pd.Timestamp(extend_to) if extend_to is not None else None))
 
     # ----- state ----------------------------------------------------------------
     @property
@@ -559,7 +587,7 @@ class Backtest:
     def _process_orders(self, i: int) -> None:
         # 1) explicit closes
         for t in [t for t in self.open_trades if t._close_requested]:
-            self._exit(t, i, self._o[i] if t.side > 0 else self._ao[i], "Signal")
+            self._exit(t, i, self._o[i] if t.side > 0 else self._ao[i], t._close_reason)
         orders, self._pending = self._pending, []
         for od in orders:
             # 2) without hedging, an opposite order closes open opposite trades first
@@ -579,6 +607,10 @@ class Backtest:
             entry - od.side * od.sl_pips * pip if od.sl_pips is not None else None)
         tp = od.tp if od.tp is not None else (
             entry + od.side * od.tp_pips * pip if od.tp_pips is not None else None)
+        if od.rr is not None and tp is None:
+            if sl is None:
+                return self._reject(i, od, "rr target needs a stop-loss")
+            tp = entry + od.side * od.rr * abs(entry - sl)
         if sl is not None and (sl - entry) * od.side >= 0:
             return self._reject(i, od, f"stop-loss {sl:.{self.decimals}f} is on the wrong side of entry {entry:.{self.decimals}f}")
         if tp is not None and (tp - entry) * od.side <= 0:

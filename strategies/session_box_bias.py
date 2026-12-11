@@ -41,6 +41,9 @@ class SessionBoxBias(Strategy):
     wait_for_break = True    # limit entry only: place it after a candle closes beyond Box 2 (True)
                              # or straight after Box 2 completes (False)
     risk = 0.01              # 1% of equity lost if the stop is hit
+    min_room_rr = 1.0        # entry needs room to the far Box 1 extreme (Box 1 top for buys, bottom
+                             # for sells) of at least this many times the risk; 0 = off
+    skip_if_box1_hit = True  # no trade if price reaches that Box 1 extreme before the entry triggers
 
     def init(self):
         idx = self.data.index.tz_convert(IST)       # full index during init (clock only, no prices)
@@ -86,6 +89,7 @@ class SessionBoxBias(Strategy):
         self._decided = False
         self._traded = False
         self._beyond = 0      # consecutive closes beyond Box 2 on the bias side
+        self._invalid = False  # a filter cancelled today's trade
 
     def _decide(self):
         self._decided = True
@@ -143,8 +147,13 @@ class SessionBoxBias(Strategy):
             self.close("Time exit")          # time exit, fills at the next candle's open
             return
 
-        if (self._bias and not self._traded and not self.position
+        if (self._bias and not self._traded and not self._invalid and not self.position
                 and self._b2_end < closes_at <= self._cutoff):
+            # price reached the far side of Box 1 before we got in -> no trade today
+            if self.skip_if_box1_hit and ((self._bias > 0 and high >= self._b1h)
+                                          or (self._bias < 0 and low <= self._b1l)):
+                self._invalid = True
+                return
             # a wrong-side break is ignored; we keep waiting for our side
             beyond = (self._bias > 0 and close > self._b2h) or (self._bias < 0 and close < self._b2l)
             self._beyond = self._beyond + 1 if beyond else 0   # a close back inside resets the count
@@ -156,6 +165,14 @@ class SessionBoxBias(Strategy):
             fixed = self.sl_pips or None
             if not broke:
                 return
+            if self.min_room_rr > 0:
+                stop = self._b2l if self._bias > 0 else self._b2h
+                if fixed:
+                    stop = close - self._bias * fixed * self.pip
+                room = (self._b1h - close) if self._bias > 0 else (close - self._b1l)
+                if room < self.min_room_rr * abs(close - stop):
+                    self._invalid = True       # not enough room to Box 1's far side
+                    return
             if self._bias > 0 and close > self._b2h:
                 self.buy(risk=self.risk, sl=None if fixed else self._b2l, sl_pips=fixed,
                          rr=self.rr, tag="Bullish")

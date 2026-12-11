@@ -205,3 +205,23 @@ def test_times_for_summer_moves_winter_one_hour_later():
     assert t.EntryTime == pd.Timestamp("2024-01-02 13:05", tz=IST)
     assert t.ExitTime == pd.Timestamp("2024-01-03 03:30", tz=IST)
     assert r.boxes[0].start == pd.Timestamp("2024-01-02 07:30", tz=IST)
+
+
+def test_no_trade_without_1_to_1_room_to_box1_far_side():
+    # Box 2 completely below Box 1 -> bullish. Break close 1.1060: risk 120p to 1.0940,
+    # room to Box 1 top only 40p -> skipped
+    df = make_day((1.1000, 1.1100), (1.0940, 1.0990), events=[("12:00", 1.1060)])
+    assert len(run(df).trades) == 0
+    assert len(run(df, min_room_rr=0).trades) == 1
+    # a break close of 1.0995 has 105p of room for 55p of risk -> trades
+    df = make_day((1.1000, 1.1100), (1.0940, 1.0990), events=[("12:00", 1.0995)])
+    assert len(run(df).trades) == 1
+
+
+def test_no_trade_if_box1_far_side_hit_before_entry():
+    # bullish; price spikes to Box 1 top at 11:45, then the break comes later
+    events = [("11:45", 1.1101), ("11:50", 1.1020), ("12:30", 1.1035)]
+    df = make_day((1.1000, 1.1100), (1.1010, 1.1030), events=events)
+    assert len(run(df).trades) == 0
+    t = run(df, skip_if_box1_hit=False, min_room_rr=0).trades.iloc[0]
+    assert t.EntryTime == pd.Timestamp("2024-01-02 11:50", tz=IST)

@@ -7,3 +7,5 @@ cache/
 *.csv
 *.png
 !docs/*.png
+reports/
+.pytest_cache/

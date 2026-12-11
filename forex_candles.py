@@ -111,13 +111,45 @@ def _download(symbol, interval, side, start, end) -> pd.DataFrame:
     return df[~df.index.duplicated(keep="last")].sort_index()
 
 
+OHLC_AGG = {"Open": "first", "High": "max", "Low": "min", "Close": "last", "Volume": "sum",
+            "AskOpen": "first", "AskHigh": "max", "AskLow": "min", "AskClose": "last"}
+
+
+def _aggregate(df: pd.DataFrame, keys) -> pd.DataFrame:
+    """Combine candles into bigger ones; `keys` is a resample rule or a grouping array."""
+    agg = {k: v for k, v in OHLC_AGG.items() if k in df.columns}
+    if isinstance(keys, str):
+        out = df.resample(keys, origin="start_day").agg(agg)
+    else:
+        out = df.groupby(keys).agg(agg)
+    return out.dropna(subset=["Open"])
+
+
+def _ny_daily(df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Build daily candles that close at 5pm New York (the forex market's daily close,
+    as used by brokers and TradingView). Each candle is labelled with its trading
+    date at 00:00 UTC, e.g. Monday's candle runs Sunday 17:00 to Monday 17:00 NY.
+    There are no Sunday candles.
+    """
+    ny = df.index.tz_convert("America/New_York")
+    session = (ny + pd.Timedelta(hours=7)).normalize().tz_localize(None)
+    out = _aggregate(df, session)
+    out.index = pd.DatetimeIndex(out.index).tz_localize("UTC")
+    return out[out.index.dayofweek < 5]
+
+
 def fetch_candles(pair: str, interval: str = "1h", period: Optional[str] = "1mo",
-                  start=None, end=None, price: str = "bid",
+                  start=None, end=None, price: str = "bid", day_close: str = "ny",
                   cache_dir: Optional[str] = None) -> pd.DataFrame:
     """
     Download OHLCV candles for a forex pair from Dukascopy.
 
-    price: "bid" (what TradingView and most brokers chart), "ask", or "mid".
+    price      "bid" (what TradingView and most brokers chart), "ask", "mid", or
+               "both": bid Open/High/Low/Close/Volume plus AskOpen/AskHigh/AskLow/AskClose
+               (what the backtester uses for realistic fills).
+    day_close  for interval "1d": "ny" (default) closes each day at 5pm New York like
+               brokers and TradingView, built from hourly data; "utc" uses midnight UTC.
     Times are UTC. Volume is Dukascopy's tick volume.
     """
     interval = ALIASES.get(interval, interval)
@@ -125,29 +157,48 @@ def fetch_candles(pair: str, interval: str = "1h", period: Optional[str] = "1mo"
         raise ValueError(f"Unsupported interval '{interval}'. Use one of: "
                          f"{list(NATIVE_INTERVALS) + list(RESAMPLED_INTERVALS)}")
     price = price.lower()
-    if price not in ("bid", "ask", "mid"):
-        raise ValueError("price must be 'bid', 'ask' or 'mid'")
+    if price not in ("bid", "ask", "mid", "both"):
+        raise ValueError("price must be 'bid', 'ask', 'mid' or 'both'")
+    if day_close not in ("ny", "utc"):
+        raise ValueError("day_close must be 'ny' or 'utc'")
 
     symbol = to_dukascopy_symbol(pair)
     start_dt, end_dt = _resolve_range(period, start, end)
-    base_interval, rule = RESAMPLED_INTERVALS.get(interval, (interval, None))
+    ny_daily = interval == "1d" and day_close == "ny"
+    if ny_daily:
+        base_interval, rule = "1h", None
+        # include the Sunday-evening open that belongs to the first trading day
+        start_dt = start_dt - pd.Timedelta(hours=7)
+    else:
+        base_interval, rule = RESAMPLED_INTERVALS.get(interval, (interval, None))
 
+    attrs = dict(pair=symbol.replace("-", ""), interval=interval, price=price,
+                 day_close=day_close if interval == "1d" else None)
     cache_file = None
     if cache_dir:
         os.makedirs(cache_dir, exist_ok=True)
+        tag = f"_{day_close}" if interval == "1d" else ""
         cache_file = os.path.join(
-            cache_dir, f"{symbol}_{interval}_{price}_{start_dt:%Y%m%d%H%M}_{end_dt:%Y%m%d%H%M}.csv")
+            cache_dir, f"{symbol}_{interval}{tag}_{price}_{start_dt:%Y%m%d%H%M}_{end_dt:%Y%m%d%H%M}.csv")
         if os.path.exists(cache_file):
-            df = pd.read_csv(cache_file, index_col=0, parse_dates=True)
-            df.attrs.update(pair=symbol.replace("-", ""), interval=interval, price=price)
+            df = pd.read_csv(cache_file, index_col=0)
+            df.index = pd.to_datetime(df.index, utc=True)
+            df.index.name = "Datetime"
+            df.attrs.update(attrs)
             return df
 
-    if price == "mid":
+    if price in ("mid", "both"):
         bid = _download(symbol, base_interval, "BID", start_dt, end_dt)
         ask = _download(symbol, base_interval, "ASK", start_dt, end_dt)
         bid, ask = bid.align(ask, join="inner")
-        df = (bid[["Open", "High", "Low", "Close"]] + ask[["Open", "High", "Low", "Close"]]) / 2
-        df["Volume"] = bid["Volume"]
+        cols = ["Open", "High", "Low", "Close"]
+        if price == "mid":
+            df = (bid[cols] + ask[cols]) / 2
+            df["Volume"] = bid["Volume"]
+        else:
+            df = bid.copy()
+            for c in cols:
+                df["Ask" + c] = ask[c]
     else:
         df = _download(symbol, base_interval, price.upper(), start_dt, end_dt)
 
@@ -159,16 +210,17 @@ def fetch_candles(pair: str, interval: str = "1h", period: Optional[str] = "1mo"
     flat = (df["Volume"] == 0) & (df["High"] == df["Low"])
     df = df[~flat]
 
-    if rule:
-        df = (df.resample(rule, origin="start_day")
-                .agg({"Open": "first", "High": "max", "Low": "min",
-                      "Close": "last", "Volume": "sum"})
-                .dropna(subset=["Open"]))
+    if ny_daily:
+        df = _ny_daily(df)
+        # drop a partial first session that only exists because of the 7h look-back
+        df = df[df.index >= pd.Timestamp(start_dt + pd.Timedelta(hours=7)).normalize()]
+    elif rule:
+        df = _aggregate(df, rule)
 
     df.index.name = "Datetime"
     if cache_file:
         df.to_csv(cache_file)
-    df.attrs.update(pair=symbol.replace("-", ""), interval=interval, price=price)
+    df.attrs.update(attrs)
     return df
 
 
@@ -377,7 +429,7 @@ def plot_tradingview(df: pd.DataFrame, theme: str = "light", width: int = 1600,
 # --------------------------------------------------------------------------- #
 
 def get_forex_candles(pair: str, interval: str = "1h", period: Optional[str] = "1mo",
-                      start=None, end=None, price: str = "bid",
+                      start=None, end=None, price: str = "bid", day_close: str = "ny",
                       return_chart: bool = False, save_path: Optional[str] = None,
                       theme: str = "light", max_candles: Optional[int] = 200,
                       cache_dir: Optional[str] = None,
@@ -389,7 +441,8 @@ def get_forex_candles(pair: str, interval: str = "1h", period: Optional[str] = "
     interval     1m 2m 3m 5m 10m 15m 30m 45m 1h 2h 3h 4h 6h 12h 1d 1wk 1mo
     period       1d 5d 1wk 1mo 3mo 6mo 1y 2y 5y 10y 20y ytd (ignored if start is given)
     start, end   optional dates ("2023-01-01" or datetime, UTC); end defaults to now
-    price        "bid" (default, matches TradingView FX charts), "ask" or "mid"
+    price        "bid" (default, matches TradingView FX charts), "ask", "mid" or "both"
+    day_close    daily candles close at 5pm New York ("ny", default) or midnight UTC ("utc")
     return_chart if True, returns (df, png_bytes)
     save_path    if given, the PNG is also written to this file (implies a chart)
     theme        "light" (default, TradingView light mode) or "dark"
@@ -397,7 +450,7 @@ def get_forex_candles(pair: str, interval: str = "1h", period: Optional[str] = "
     cache_dir    folder to cache downloads as CSV so repeated backtests skip the download
     """
     df = fetch_candles(pair, interval, period, start=start, end=end, price=price,
-                       cache_dir=cache_dir)
+                       day_close=day_close, cache_dir=cache_dir)
     if return_chart or save_path:
         png = plot_tradingview(df, theme=theme, max_candles=max_candles, save_path=save_path)
         return (df, png) if return_chart else df
@@ -411,7 +464,9 @@ if __name__ == "__main__":
     ap.add_argument("-p", "--period", default="1mo")
     ap.add_argument("--start", help="start date, e.g. 2023-01-01 (overrides --period)")
     ap.add_argument("--end", help="end date, e.g. 2023-12-31 (default: now)")
-    ap.add_argument("--price", choices=["bid", "ask", "mid"], default="bid")
+    ap.add_argument("--price", choices=["bid", "ask", "mid", "both"], default="bid")
+    ap.add_argument("--day-close", choices=["ny", "utc"], default="ny",
+                    help="daily candles close at 5pm New York (default) or midnight UTC")
     ap.add_argument("--chart", metavar="FILE.png", help="save a TradingView-style chart")
     ap.add_argument("--theme", choices=THEMES, default="light")
     ap.add_argument("--max-candles", type=int, default=200)
@@ -420,7 +475,7 @@ if __name__ == "__main__":
     a = ap.parse_args()
 
     data = get_forex_candles(a.pair, a.interval, a.period, start=a.start, end=a.end,
-                             price=a.price, save_path=a.chart, theme=a.theme,
+                             price=a.price, day_close=a.day_close, save_path=a.chart, theme=a.theme,
                              max_candles=a.max_candles, cache_dir=a.cache_dir)
     print(data.tail(10))
     print(f"{len(data)} candles from {data.index[0]} to {data.index[-1]} (UTC)")

@@ -1,6 +1,11 @@
 # Manual setup notes (semi-automatic trading)
 
-All times IST. Charts: 5m with 30m major levels.
+All times IST.
+
+## Process
+1. 30m chart, last ~5 days: draw only major S/R (multiple bounces or role reversal) and trendlines.
+2. Back to the 5m chart with those levels, showing the previous day as well as the trade day.
+3. Read the fight (who is failing), find the 5+ candle box at a level, wait for confirmation.
 
 ## Rules stated by the trader
 1. Trade window: only after the 10:30-11:30 box (Box 2) is complete, and before 20:00.
@@ -48,6 +53,6 @@ All times IST. Charts: 5m with 30m major levels.
 | Tue 8 Dec | NZDUSD | #1 Short 13:30 (BSL 0.5408 taken, no follow-through, back in box, broke down) | 0.54060 / 0.54090 / 0.53990 | 2.33 | Win | **Valid**: box, break, failure, short |
 | Tue 8 Dec | NZDUSD | #2 Long 15:10 (box on Box 2 low, fake-down short of range low) | 0.53960 / 0.53930 / 0.54050 | 3.0 | Win | Invalid: against bearish momentum, entered in box with no confirmation; box-top entry after reversal gives ~0.7R |
 | Tue 8 Dec | NZDUSD | #3 Long 17:55 (range low 0.5391 swept and reclaimed, box) | 0.53925 / 0.53885 / 0.54040 | 2.88 | Win | Invalid: against momentum, pause is not confirmation; box-top entry gives ~1.6R |
-| Mon 7 Dec | NZDUSD | A Long 12:40 (box under Asian high, break + retest) | 0.53841 / 0.5378 / 0.5391 | 1.1 | - | No trade (Claude): 0.5390 flip zone too close; rejected there 13:05 |
+| Mon 7 Dec | NZDUSD | Long 12:30 (Fri-Mon floor 0.5378 broken 06:45, sellers held it from below but lows kept rising, reclaimed 11:05, box, broke 30m falling trendline + Asian high 12:30) | 0.53846 / 0.53778 / 0.53990 | 2.12 | Win 14:10 | **Valid** (trader). Claude missed it by not drawing the 30m/Friday context |
 | Mon 7 Dec | NZDUSD | B/C Long (boxes under 0.5401 BSL, break + pullback) | - | <=1.3 | - | No trade (Claude): next BSL too close for 1:2 with stop beyond box |
 | Mon 7 Dec | NZDUSD | D Short 19:20 (box at 0.5401, broke down) | - | ~0.5 | - | No trade (Claude): against day's momentum, no room |

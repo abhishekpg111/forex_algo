@@ -22,6 +22,9 @@ All times IST. Charts: 5m with 30m major levels.
 - Fake-outs on both sides of the box before the real move.
 - A broken liquidity level that turns into the box's ceiling or floor.
 
+- Repeated pushes up off a demand zone during a long consolidation count as buyer strength,
+  even if the box's highs drift lower. Entry can come inside the box before the final test.
+
 ## Examples
 | Date | Pair | Trade | Entry / SL / TP | R | Result | Trader's verdict |
 |---|---|---|---|---|---|---|
@@ -35,5 +38,5 @@ All times IST. Charts: 5m with 30m major levels.
 | Thu 10 Dec | NZDUSD | #3 Short 16:45 (2.5h box under flipped 0.5418) | 0.54170 / 0.54210 / 0.54080 | 2.25 | Win | **Valid** |
 | Thu 10 Dec | NZDUSD | #4 Short 19:55 (box on FOMC low after 33-pip drop) | 0.53960 / 0.54020 / 0.53710 | 4.17 | Win | Invalid: extended move, no confirmation |
 | Thu 10 Dec | NZDUSD | #5 Short 22:35 | 0.53720 / 0.53760 / 0.53620 | 2.5 | Win | Invalid: after 20:00 |
-| Wed 9 Dec | NZDUSD | Long 16:50 (4.5h box on RBNZ demand 0.5414, triple bottom) | 0.54170 / 0.54130 / 0.54340 | 4.25 | Win | Pending |
+| Wed 9 Dec | NZDUSD | Long 16:50 (4.5h box on RBNZ demand 0.5414, triple bottom) | 0.54170 / 0.54130 / 0.54340 | 4.25 | Win | Valid. Trader enters earlier, 15:30-16:00 (~0.5419, 2.4-2.75R): long consolidation + repeated pushes up off demand is enough |
 | Wed 9 Dec | NZDUSD | Short 11:45 (fake-up at Box 2, broke down) | ~0.5421 / 0.5428 / 0.5416 | 0.7 | - | Skip: R:R |

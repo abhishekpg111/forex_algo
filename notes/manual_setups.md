@@ -84,3 +84,9 @@ All times IST.
 | Wed 9 Dec | GBPUSD | Long 12:50 limit (morning drift sweeps Asian low 1.30056 to 1.30009 into old Mon/Tue resistance 1.3010; reclaimed 12:30; box 12:30-13:05 at the edge) | 1.30100 / 1.30070 (box low 1.30084 - spread - 1) / 1.30200 (before Asian high 1.3022) | 3.3 | Fill 12:55; TP 13:15. Wider stop below sweep 1.2999 + TP 1.3033 = 2.1R | **Would not take** (user). 5m lower highs/lows since 08:30; one reclaim = single rejection; box too young; 3-pip stop fragile |
 | Thu 10 Dec | GBPUSD | Short 11:35 limit at range top (lower highs since Wed 20:30 1.3063: 1.3057 Thu 01:05 then 1.3042; box 08:45-12:30 1.3029-1.3042) | 1.30390 / 1.30440 / 1.30180 (before Wed 16:45 low 1.3016) | 4.2 | Fill 11:35 (also 12:10, 12:15); TP 13:35 | Pending. Lower confidence: range-top fade, equal highs 1.3041 sit above. Alt: short the box-low break retest 13:00 at 1.3033 / 1.3044 / 1.3008 = 2.3R |
 | Fri 11 Dec | GBPUSD | Long 11:35 limit (Thu 140-pip drop into 1.2900 support; 09:30 sweeps Asian low 1.29014 to 1.28968 and reclaims; box 09:30-12:25 with rising lows; Box 2 1.2904-1.2912) | 1.29060 / 1.29020 (Box 2 low - spread - 1) / 1.29300 (before Asian high 1.2932) | 6.0 | Fill 11:40 (0.2 pip margin, fills again 11:50); TP 13:00 | Pending |
+
+## Blind tests (data cut at the given time, outcome checked afterwards)
+
+| Call time | Pair | Call | Entry / SL / TP | R | Outcome |
+|---|---|---|---|---|---|
+| Wed 2 Dec 13:00 | GBPUSD | Long limit at box bottom (80-pip drop stalled on major 1.3010 demand = 23 Nov low; 5 tests in 16h, lows edging up; Box 2 done; 12:30 reject + push above Box 2 not yet sustained) | 1.30150 / 1.30080 / 1.30310 (before Tue 21:00 high 1.3033) | 2.3 | Win. Filled 13:35 by 0.05 pip, then cleanly 15:30 (ask 1.30131); low after fill 1.30127; TP 16:50. Price swept 1.3035 at 17:00, back to 1.3010 at 19:00, broke below 1.3000 at 22:00 |

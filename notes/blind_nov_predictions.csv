@@ -1,0 +1,77 @@
+pair,date,call,side,entry,sl,tp,contaminated,reason
+EURUSD,2026-11-16,NO,,,,,30m seen,Range 1.1011-1.1025 at new lows after downtrend; descending highs but no break of 1.1011 yet; no confirmation
+EURUSD,2026-11-17,NO,,,,,30m seen,Mid-range 1.0993-1.1013 chop; morning rally failed below Mon highs; no box at an edge
+EURUSD,2026-11-18,TRADE,S,1.0969,1.0980,1.0947,30m seen,Lower highs all session from 1.1015; 13:00-13:30 box broke at 13:40 below Tue 19:05 low 1.0968; short the retest; no visible liquidity below so 2R first-consolidation target
+EURUSD,2026-11-19,TRADE,L,1.0983,1.0978,1.1001,30m seen,Double bottom at Wed low 1.0955; higher lows all morning; 12:40-13:10 box broke up 13:20 through Asian high 1.0980; long the higher-low pullback; target before Tue 1.1003
+EURUSD,2026-11-20,NO,,,,,30m seen,Conflicting: morning higher lows vs 13:30 break of the 11:40-13:20 box into Box 2 support; no clear winner
+EURUSD,2026-11-23,TRADE,S,1.0995,1.1007,1.0967,30m seen (Mon crash seen),Swept Fri high 1.1000 to 1.1006 then box 12:10-13:10 broke down 13:20 and held below 1.0990; short the retest; target before Asian low 1.0965
+EURUSD,2026-11-24,EXCLUDED,,,,,outcome known,Already tested blind at 13:30 and revealed
+EURUSD,2026-11-25,NO,,,,,30m seen,Range 1.0931-1.0944 with equal lows after half-retrace of Tue rally; no confirmation either side
+EURUSD,2026-11-26,TRADE,L,1.0969,1.0965,1.0986,30m seen,Wed reversal 1.0931->1.0993; Thu higher low at 1.0957; tight Box 2 at lows broke up 12:40; higher lows into the 12:40-13:50 box; long the pullback; target before Asian high 1.0988
+EURUSD,2026-11-27,NO,,,,,30m seen,Range day; break below Box 2 into Asian lows 1.0961 at 14:00 but no box formed below yet
+EURUSD,2026-11-30,NO,,,,,30m seen,Mid-range 1.0910-1.0925 after V from 1.0904; no edge
+GBPUSD,2026-11-16,NO,,,,,clean,Downtrend; Mon range 1.3196-1.3214 around Fri low; sweep of Fri low and reclaim gives only ~1.9R to Asian high
+GBPUSD,2026-11-17,NO,,,,,clean,Asian sweep of Mon lows then range 1.3184-1.3200 with lower highs and slipping lows; no winner
+GBPUSD,2026-11-18,TRADE,S,1.3170,1.3178,1.3154,clean,Lower highs from 1.3224; Box 2 broke 12:30; 12:40-13:30 box broke 13:40 below Tue low 1.3169; short retest; no visible liquidity below so 2R
+GBPUSD,2026-11-19,TRADE,L,1.3149,1.3145,1.3173,clean,08:30 swept Wed low 1.3136 to 1.3120 and reclaimed; higher lows all morning; 12:40 impulse to Asian high; long at box bottom/higher low; target before Wed 16:00 high 1.3176
+GBPUSD,2026-11-20,NO,,,,,clean,Mid-range between Fri low 1.3078 and Thu 1.3157 after Thu collapse; box capped at 1.3122; no confirmation
+GBPUSD,2026-11-23,NO,,,,,clean,Swept Fri high 1.3129 to 1.3132 but box 11:30-13:50 unresolved at 14:00
+GBPUSD,2026-11-24,NO,,,,,30m seen,After Mon crash; Tue range 1.3028-1.3048 all morning; no break; mid-range
+GBPUSD,2026-11-25,NO,,,,,30m seen,Pullback drifting lower inside Tue's big rally (50% retrace); box 1.3068-1.3085 with no confirmation
+GBPUSD,2026-11-26,NO,,,,,30m seen,Whipsaw 1.3096-1.3113; 12:40 breakout failed back into range at 13:10
+GBPUSD,2026-11-27,NO,,,,,30m seen,Box 1.3114-1.3132 under triple top 1.3129-1.3132; unresolved
+GBPUSD,2026-11-30,NO,,,,,30m seen,Lower highs pressing Asian low 1.3072; 13:30 break not sustained (back to 1.3080 at 13:40)
+USDJPY,2026-11-16,NO,,,,,clean,Range 159.36-159.60 below broken Fri low; equal lows vs flat highs; no edge
+USDJPY,2026-11-17,NO,,,,,clean,Drift down to 159.07 then box 159.17-159.37 mid-range; no confirmation
+USDJPY,2026-11-18,NO,,,,,clean,Asian rally failed; lower highs into 159.12-159.37 range above Tue lows; mid-range
+USDJPY,2026-11-19,TRADE,L,159.74,159.68,159.87,clean,Higher lows all day from 159.27; 12:20 impulse; steady higher lows to 159.73; long the pullback; stop below 13:30 swing low; target before Mon 159.89 highs
+USDJPY,2026-11-20,NO,,,,,clean,80-pip drop then box on 159.02-159.05 support with lower highs; rule: no short of a box on support after an extended drop without confirmation
+USDJPY,2026-11-23,TRADE,L,159.05,158.99,159.35,clean,Mon recovery from 158.51; rising lows; 13:30 broke the 11:30-13:20 box and the 159.04-159.06 equal highs; long the retest; stop below 13:30 swing low; target before 159.365 equal highs
+USDJPY,2026-11-24,TRADE,L,159.29,159.23,159.48,clean,Asian low 158.75 then strong rally with higher lows all morning; box 12:20-13:50 holding at the top with lows 159.25-159.34; long at box bottom; target before Mon 21:30 high 159.505
+USDJPY,2026-11-25,NO,,,,,clean,Whipsaw: 13:00 dump to 159.00 swept the 159.10 lows then V back to 159.40; no box
+USDJPY,2026-11-26,NO,,,,,clean,Holiday range 159.11-159.26; no edge
+USDJPY,2026-11-27,NO,,,,,clean,Rising lows pressing box top 159.40 but next liquidity 159.475-159.505 gives under 2R
+USDJPY,2026-11-30,TRADE,L,159.64,159.575,159.94,clean,11:40 broke Asian high 159.657 to 159.745; pullback 12:50-13:40 held 159.59-159.61; long the retest; target before Thu 19 high 159.968
+USDCHF,2026-11-16,TRADE,L,0.8396,0.8388,0.8412,clean,Strong uptrend Wed-Fri; Mon box 0.8385-0.8396 under equal highs 0.8395-0.8397; lows held 0.8390; 13:50 breaking to new highs; long retest of the broken highs; no visible liquidity above so 2R
+USDCHF,2026-11-17,NO,,,,,clean,Asian sweep above Mon high then back into 0.8388-0.8402 range; mid-range
+USDCHF,2026-11-18,TRADE,L,0.8416,0.8410,0.8428,clean,Rising lows all morning from 0.8400; box pressing the Asian high 0.8419 and 13:50 breaking it; long the higher-low pullback; no visible liquidity above so 2R
+USDCHF,2026-11-19,TRADE,S,0.8432,0.8437,0.8417,clean,Double top 0.8442 (01:10 and 09:10); lower highs and lower lows since 09:10; 11:30-12:30 box broke 12:40; short the lower-high pullback; target before Wed 20:00 low 0.84154
+USDCHF,2026-11-20,NO,,,,,30m seen,Double top then drift; 12:10 swept Thu lows 0.8417 and reclaimed; range 0.8414-0.8427; mixed
+USDCHF,2026-11-23,NO,,,,,30m seen,After Fri crash; Mon 13:00 swept Fri low 0.83756 to 0.83724 and came back above; trap risk both ways
+USDCHF,2026-11-24,NO,,,,,30m seen,Whipsaw after Mon 75-pip swings; 12:00 breakout of tight box then back into 0.8415-0.8428
+USDCHF,2026-11-25,NO,,,,,30m seen (Wed evening crash seen),Range 0.8344-0.8371; 13:20 double bottom with Tue low then back mid-range
+USDCHF,2026-11-26,EXCLUDED,,,,,outcome known,Afternoon already seen in the 27 Nov test
+USDCHF,2026-11-27,EXCLUDED,,,,,outcome known,Already tested blind and revealed
+USDCHF,2026-11-30,NO,,,,,30m seen,Rally to 0.8396 then 13:40 pullback made a lower low (0.83797 below 0.83839); no clean higher low
+USDCAD,2026-11-16,TRADE,L,1.4278,1.4273,1.4288,clean,Uptrend from 1.4174; Mon tight box 1.4270-1.4280 at new highs with lows stepping up into equal highs 1.4280; long the higher-low pullback; no visible liquidity above so 2R
+USDCAD,2026-11-17,NO,,,,,clean,Asian sweep above Mon high then range 1.4295-1.4310; at range low with no confirmation
+USDCAD,2026-11-18,TRADE,L,1.4324,1.4315,1.4342,clean,Higher lows all session from 1.4284; broke Tue high 1.4316 and making new highs at 13:50; long the pullback; stop below 13:30 swing low; no visible liquidity above so 2R
+USDCAD,2026-11-19,TRADE,S,1.4327,1.4333,1.4302,clean,08:30 swept Wed high 1.4340 to 1.4357 then lower highs all session; 12:30-13:30 box broke 13:40; short the lower-high pullback; target past Asian low to before Wed 19:00 low 1.4300
+USDCAD,2026-11-20,NO,,,,,clean,Lower highs all session; 12:10 sweep of Thu low and reclaim is a single rejection; next liquidity too close for 2R
+USDCAD,2026-11-23,TRADE,L,1.4319,1.4309,1.4339,clean,Fri lows 1.4312 defended again (12:10 and 13:20 equal lows); box 11:40-13:40 broke up 13:50; long the retest; target past the 1.4330-1.4332 cluster to before 1.4341
+USDCAD,2026-11-24,NO,,,,,clean,7-hour range 1.4352-1.4364 with equal highs and equal lows; 13:40 poke above not sustained
+USDCAD,2026-11-25,NO,,,,,clean,Grinding recovery after Tue crash; no box at an edge; nearest liquidity above gives under 2R
+USDCAD,2026-11-26,NO,,,,,clean,Holiday range 1.4217-1.4228 after Wed crash; no edge
+USDCAD,2026-11-27,NO,,,,,30m seen,Range 1.4222-1.4255; 12:30 dip back to mid; no confirmation
+USDCAD,2026-11-30,TRADE,L,1.4264,1.4259,1.4292,30m seen,Asian rally then pullback held 1.4251; lows stepping up into Asian high 1.4276; long the pullback; target past the 1.4274-1.4276 highs to before Wed 1.4294
+AUDUSD,2026-11-16,NO,,,,,clean,Downtrend; lower highs pressing the 0.6749 low; target before that low is only ~1.25R
+AUDUSD,2026-11-17,TRADE,L,0.6734,0.6726,0.6750,clean,Triple bottom at Asian low 0.6727 (06:00 / 13:30 / 13:40); 13:50 impulse broke the 13:00-13:40 lower highs; long the higher-low pullback; target past Tue 09:00 high 0.6749 to before Mon 22:30 0.6752
+AUDUSD,2026-11-18,TRADE,S,0.6717,0.6727,0.6697,clean,Downtrend; 6-hour box 0.6717-0.6725 on Tue low broke down at 13:40 to new lows; short the retest; no visible liquidity below so 2R
+AUDUSD,2026-11-19,TRADE,L,0.6698,0.6691,0.6718,clean,06:00-08:30 dump swept Wed low 0.6706 to 0.6661 then higher lows all morning and reclaim of 0.6704; long the pullback; target before Asian high 0.6720
+AUDUSD,2026-11-20,NO,,,,,clean,Range day: sweep of Asian low then rally then 13:30 lost the 12:20-13:20 box; no winner
+AUDUSD,2026-11-23,NO,,,,,clean,Higher lows into Asian high 0.6652 but proper stop gives under 2R to Fri 0.6661; slow grind, no momentum to target further
+AUDUSD,2026-11-24,NO,,,,,clean,All-day range 0.6620-0.6637; lower highs pressing equal lows 0.6620 but no break
+AUDUSD,2026-11-25,NO,,,,,clean,105-pip crash; box on the lows with a small push up; counter-momentum, one push only; nearest liquidity gives ~1.3R
+AUDUSD,2026-11-26,NO,,,,,clean,Holiday range 0.6630-0.6640 after Wed V; no edge
+AUDUSD,2026-11-27,NO,,,,,clean,Uptrend day, box under 0.6677 high, but Fri 20 high 0.6682 is the next liquidity and gives ~1.1R
+AUDUSD,2026-11-30,NO,,,,,clean,Box 0.6625-0.6631 sitting on Fri low support after a drift down; no confirmation either way
+NZDUSD,2026-11-16,TRADE,S,0.55180,0.55250,0.55040,clean,"Downtrend since Wed; 11:30-13:00 box 0.5519-0.5523 broke down at 13:00 below Box2/Asian low; sell retest of box bottom; no lows below so first-consolidation target ~2R"
+NZDUSD,2026-11-17,NO,,,,,clean,Asian dump then chop 0.5490-0.5501 mid-range; no edge
+NZDUSD,2026-11-18,NO,,,,,clean,Box 0.5487-0.5493 broke down at 13:50 but lows 0.54837/0.54816 too close for 1:2
+NZDUSD,2026-11-19,TRADE,L,0.55050,0.54995,0.55190,clean,"Higher lows off Box2; 12:00-13:10 box 0.5498-0.5504 broke up at 13:20 and pushed through 0.5510; buy pullback, stop under 13:30 swing low, target before 0.55197"
+NZDUSD,2026-11-20,NO,,,,,clean,Rally to 0.5512 rejected and fully retraced; mid-range chop
+NZDUSD,2026-11-24,NO,,,,,30m seen,Tight range 0.5444-0.5454 sitting just above 0.54428 low; no room
+NZDUSD,2026-11-25,NO,,,,,30m seen,Drift lower to 0.5448 then bounce; no box at an edge
+NZDUSD,2026-11-26,NO,,,,,30m seen,Holiday range 0.5478-0.5483
+NZDUSD,2026-11-27,NO,,,,,30m seen,Wide two-way Asian swing then chop inside Box2; no edge
+NZDUSD,2026-11-30,NO,,,,,30m seen,Sweep of Asian low 0.54458 and reclaim but next high 0.54615 gives only ~1.4R

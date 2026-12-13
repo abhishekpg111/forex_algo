@@ -16,6 +16,11 @@ All times IST. Charts: 5m with 30m major levels.
    (c) a confirmation, before the box (a strong move that reversed at once, then the box forms) or
    after it (a break one way that is rejected and the break the other way holds).
    These are examples of confirmation, not the only forms. Do not chase.
+8. Momentum matters. Trading against a strong move needs a real confirmation in the context, not a
+   pause. Never enter inside a box before it resolves (unless the confirmation came before the box).
+   After a reversal, the entry is at the box edge (e.g. top of the box for a long); if that entry
+   and a stop beyond the box do not give 1:2, there is no trade. A winning result does not make a
+   trade valid.
 
 ## Things to look for (observations, not rules)
 - One side repeatedly failing to reach the obvious stops (lower highs below BSL, higher lows above SSL).
@@ -40,6 +45,6 @@ All times IST. Charts: 5m with 30m major levels.
 | Thu 10 Dec | NZDUSD | #5 Short 22:35 | 0.53720 / 0.53760 / 0.53620 | 2.5 | Win | Invalid: after 20:00 |
 | Wed 9 Dec | NZDUSD | Long 16:50 (4.5h box on RBNZ demand 0.5414, triple bottom) | 0.54170 / 0.54130 / 0.54340 | 4.25 | Win | Valid. Trader enters earlier, 15:30-16:00 (~0.5419, 2.4-2.75R): long consolidation + repeated pushes up off demand is enough |
 | Wed 9 Dec | NZDUSD | Short 11:45 (fake-up at Box 2, broke down) | ~0.5421 / 0.5428 / 0.5416 | 0.7 | - | Skip: R:R |
-| Tue 8 Dec | NZDUSD | #1 Short 13:30 (BSL 0.5408 taken, no follow-through, back in box, broke down) | 0.54060 / 0.54090 / 0.53990 | 2.33 | Win | Pending |
-| Tue 8 Dec | NZDUSD | #2 Long 15:10 (box on Box 2 low, fake-down short of range low) | 0.53960 / 0.53930 / 0.54050 | 3.0 | Win | Pending |
-| Tue 8 Dec | NZDUSD | #3 Long 17:55 (range low 0.5391 swept and reclaimed, box) | 0.53925 / 0.53885 / 0.54040 | 2.88 | Win | Pending |
+| Tue 8 Dec | NZDUSD | #1 Short 13:30 (BSL 0.5408 taken, no follow-through, back in box, broke down) | 0.54060 / 0.54090 / 0.53990 | 2.33 | Win | **Valid**: box, break, failure, short |
+| Tue 8 Dec | NZDUSD | #2 Long 15:10 (box on Box 2 low, fake-down short of range low) | 0.53960 / 0.53930 / 0.54050 | 3.0 | Win | Invalid: against bearish momentum, entered in box with no confirmation; box-top entry after reversal gives ~0.7R |
+| Tue 8 Dec | NZDUSD | #3 Long 17:55 (range low 0.5391 swept and reclaimed, box) | 0.53925 / 0.53885 / 0.54040 | 2.88 | Win | Invalid: against momentum, pause is not confirmation; box-top entry gives ~1.6R |

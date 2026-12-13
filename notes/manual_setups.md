@@ -131,3 +131,37 @@ Trader review of this batch: the process was wrong in two ways, so this result d
 - (1) Most trades had no 5+ candle box. CAD 18, CAD 30 and AUD 17 cited higher lows, a breakout or a triple bottom; none of those is a box.
 - (2) All 23 orders were placed at 14:00, and every fill came at 14:00 or later. The trades were supposed to be entered by 14:00, so these were late entries.
 The two new Process rules above come from this review. The batch has to be re-run on dates I haven't seen.
+
+## Blind batch 2: USD pairs, 2-13 Nov, walk-forward, entry by 14:00 IST
+
+Process (new rules applied):
+- Checkpoints at 12:10, 12:50 and 13:30, each seeing only bars printed so far.
+- Every trade records its consolidation box: time range plus high and low.
+- A limit order is live from the decision time until 14:00. An order not filled by then is cancelled.
+- After a fill, the trade is managed with bid/ask prices until TP, SL or 20:00.
+- Decisions were committed (8c97347) before the reveal.
+
+Result: 70 pair-days. 24 trades, 46 no-trades.
+
+| Orders | Filled | W | L | Net R |
+|---|---|---|---|---|
+| 24 | 15 | 4 | 11 | +0.8 |
+
+Losers:
+| Trade | What happened | Class |
+|---|---|---|
+| CHF 3 L | Entered after the Asian-low sweep, before price broke back up and held. It then dropped 27 pips in one 10m bar. (TP traded later in the evening.) | **In our control**: confirmation not complete |
+| CHF 2 L | The break above the box was only 3.5 pips and lasted 15 min. The box failed and price fell 25 pips. | Debatable: weak confirmation |
+| JPY 12 L | Bought the low of a box at the top. There was no fresh break, only the earlier 11:35 breakout. The box broke down. | Debatable: no fresh confirmation |
+| GBP 11 S | Stop taken by <1 pip above the box, then TP traded. | Genuine (stop wick) |
+| CAD 11 L | Stop taken by ~1 pip below the box, then TP traded. | Genuine (stop wick) |
+| AUD 13 S | Squeeze 1 pip above the box. TP never traded. | Genuine |
+| CAD 5 S | The breakdown failed and price went back above the box. | Genuine |
+| CAD 10 S | Filled on the 13:30 retest, then a rally through the box at 14:30. | Genuine |
+| GBP 10 L | Reached +1.7R, then a 20-pip drop at 14:30. | Genuine |
+| AUD 2 L | Came within 2 pips of TP, then reversed. | Genuine |
+| AUD 3 L | Reached +0.9R, stalled, and dumped at 14:00. | Genuine |
+
+No-fills: 9 orders. **8 of the 9 later reached their TP level without touching the SL level.** They missed the entry by 0.5 to 5.3 pips. Waiting for a full retest of the box edge kept the trades that ran away out of the book, while the retests that did fill were mostly the weak ones.
+
+Across both batches, stops taken by ≤2 pips and then TP traded: GBP 19, JPY 24, GBP 11, CAD 11. This is a question for the trader (stop buffer), not a rule change yet.

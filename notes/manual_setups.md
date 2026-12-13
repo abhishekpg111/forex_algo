@@ -93,3 +93,33 @@ All times IST.
 | Fri 27 Nov 13:00 → 14:00 | USDCHF | 13:00: no trade (21h chop 0.8326-0.8351 under Wed breakdown supply 0.8345). 13:30: still no trade; short idea invalid (13:05 push hit the 0.8347 stop). 14:00: long limit on retest after the 0.8351 break | 0.83500 / 0.83445 / 0.83630 (before Wed equal highs 0.8364-0.8366) | 2.36 | Trader would have gone long at **13:15**: equal lows 0.8333 held 3x, the 12:55-13:05 impulse broke the lower highs + Box 2 high, and the 13:10-13:15 pullback held a higher low (0.8339). My error: I treated the 0.8345-0.8351 supply as the target ceiling (2R max), so I waited for it to break. With momentum, target the liquidity beyond the supply. Outcome: trader 13:15 long 0.83420 / 0.83374 (below 0.8339 swing low) / 0.83630 = **+4.6R, TP 14:20** (low after fill 0.83407). My 14:00 retest limit never filled while the move ran; filled 17:10 and stopped 17:15 (-1R; no fill if cancelled at 17:00). Lesson: waiting for a retest after the impulse can miss the move and then catch the failed one |
 | Wed 2 Dec 14:30 | EURUSD | First call long limit 1.0859 / 1.0850 / 1.0879 (2.2R); trader asked "where is the consolidation?" - there was none (12:30-14:30 was 20-pip V swings through Box 2). Corrected to **no trade, wait** | - | - | Correct to wait. The dropped long would fill 14:30 and stop 19:25 (-1R; high 1.08706). Chop 1.0853-1.0871 till 19:00, then broke 1.0851 at 19:15 and fell to 1.0832 by 22:15 (after window). Lesson: check for the 5+ candle box first, before matching any entry pattern. Partly contaminated: GBPUSD same afternoon already seen |
 | Tue 24 Nov 13:30 | EURUSD | Long limit at box bottom after failed breakdown (Mon 125-pip crash; Tue 12:10-12:30 broke the morning box, swept the 03:30 low to 1.08962, no follow-through; 12:40-13:25 box with rising lows) | 1.09020 / 1.08950 / 1.09190 (before Asian high 1.0921) | 2.4 | **No fill**: price left at 13:30 (low 1.09047) and rallied to 1.0980 by 20:00. Direction right, entry too deep. A 13:30 entry at 1.0906 with the target beyond the Asian high (1.0939, before the Mon 19:30 high 1.0947) = 3.0R, TP 16:20; a limit at 1.0908 on the 13:45 higher-low pullback = 2.4R. Same lesson as USDCHF 27 Nov: with rising lows into the box edge, don't park the limit at the extreme bottom; take the higher-low pullback and target past the nearby liquidity. Partly contaminated (Tue afternoon 30m seen earlier) |
+
+## Blind batch: USD pairs, 16-30 Nov, cut 14:00 IST
+
+Predictions were committed (1d86e03) before any reveal. There are 74 pair-days: 23 trades and 51 no-trades. EUR 11-24, CHF 11-26 and CHF 11-27 were excluded because their outcomes were already known. "Contaminated" marks days where the 30m chart had been seen earlier.
+
+How the reveal was simulated:
+- Limit orders could fill from 14:00 to 17:00. An order not filled by 17:00 was cancelled.
+- Fills, stops and targets use bid/ask prices.
+- If the stop and the fill came in the same bar, the stop counts.
+- A trade still open at 20:00 was closed at the market.
+
+| Set | Orders | Filled | W | L | Net R |
+|---|---|---|---|---|---|
+| Clean | 18 | 12 | 5 | 7 | +2.3 |
+| Contaminated | 5 | 4 | 3 | 1 | +5.6 |
+| All | 23 | 16 | 8 | 8 | +7.9 |
+
+Losers:
+| Trade | What happened | Class |
+|---|---|---|
+| GBP 19 L | The stop was correct (below the 1.31469 higher low + spread + 1). A 14:50 wick went 1 pip past it, then price hit the TP at 16:10. | Genuine |
+| JPY 23 L | Price ran +2.3R (TP was 5R), stalled, and drifted into the stop at 17:45. A 19:25 spike later reached the TP. | Genuine |
+| JPY 24 L | The stop was correct (below the 159.246 box low). A 14:10 wick hit 159.21, then price hit the TP at 15:20. | Genuine |
+| CHF 16 L | **Stop misplaced.** 0.8388 sat above the 13:10 swing low 0.83845; by the rule it should have been about 0.8382. With that stop the trade survives (low 0.8386), but the TP is never reached, so it ends about flat at 20:00. | In our control |
+| CAD 18 L | The new-high breakout failed and price faded steadily. No spike. | Genuine |
+| CAD 30 L (contaminated) | Price came within 3 pips of the TP (1.4289 at 18:00). Then a 19 pip 5m bar at 19:00 IST (08:30 New York, the US data release time) took the stop. | Genuine (spike) |
+| AUD 17 L | The stop was correct (below the triple bottom). A dip went 0.5 pip past it. The TP was never reached anyway (high 0.6743). | Genuine |
+| AUD 18 S | The breakdown failed: price went back into the box and above it. | Genuine |
+
+No-fills: 7 orders. On 5 of them the TP level later traded. Three missed the entry by 1.2 pips or less (EUR 19 by 0.4, JPY 19 by 0.5, AUD 19 by 1.2). This is the same pattern as EUR 24: a limit placed exactly at the level gets missed. Six of the 7 no-fills were on 19 Nov.

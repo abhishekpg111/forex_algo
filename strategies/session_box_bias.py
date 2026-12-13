@@ -108,7 +108,7 @@ class SessionBoxBias(Strategy):
                + pd.Timedelta(minutes=_minutes(self.box1_start) - int(self._dst[self.i])))
         b1_end = day + pd.Timedelta(minutes=self._b1_end)
         b2_end = day + pd.Timedelta(minutes=self._b2_end)
-        self.add_box(day, b1_end, self._b1h, self._b1l, label="Box 1", color="#2962FF")
+        self.add_box(day, b1_end, self._b1h, self._b1l, label=f"Box 1 · {day:%a %d %b}", color="#2962FF")
         self.add_box(b1_end, b2_end, self._b2h, self._b2l, label=f"Box 2 · {label}", color="#FF6D00",
                      extend_to=day + pd.Timedelta(minutes=self._cutoff))
 

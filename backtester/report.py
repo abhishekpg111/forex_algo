@@ -423,6 +423,7 @@ class BoxesPrimitive {{
       // left edge of bar `idx` (the library only converts whole bar numbers)
       const half = ts.options().barSpacing / 2;
       const edge = idx => {{ const x = ts.logicalToCoordinate(idx); return x == null ? null : x - half; }};
+      const drawn = [];
       for (const b of this.boxes) {{
         const last = b.x != null ? b.x : b.e;
         if (last < vis.from - 2 || b.s > vis.to + 2) continue;
@@ -444,9 +445,15 @@ class BoxesPrimitive {{
             ctx.stroke(); ctx.setLineDash([]);
           }}
         }}
-        if (b.label && (x2 - x1) > 30) {{
+        const room = (b.x != null ? (edge(b.x) ?? x2) : x2) - x1;   // label may run along the extension
+        if (b.label && room > 30) {{
           ctx.font = `${{11 * vr}}px ${{FONT}}`; ctx.fillStyle = '#131722';
-          ctx.fillText(b.label, (x1 + 4) * hr, (y1 - 4) * vr);
+          // above the box; below it if that would overlap a label already drawn
+          const w = ctx.measureText(b.label).width / hr, lx = x1 + 4;
+          const hits = y => drawn.some(r => lx < r.x + r.w && r.x < lx + w && y - 11 < r.y && r.y - 11 < y);
+          const ly = hits(y1 - 4) ? y2 + 13 : y1 - 4;
+          ctx.fillText(b.label, lx * hr, ly * vr);
+          drawn.push({{ x: lx, y: ly, w }});
         }}
       }}
     }});

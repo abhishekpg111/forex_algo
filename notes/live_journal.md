@@ -13,7 +13,7 @@ Times are IST. Risk is shown in $ and R.
 | Entry | 0.86322 (filled ≈ 12:17) |
 | Stop (initial) | 0.86267 (5.5 pips below the box low, plus spread and buffer) |
 | Target | 0.86544 (≈ 1:4) |
-| Risk | $15 (≈ 13% of a $116 account) |
+| Risk | $15. On a $5,000 account (balance ≈ $4,616) with a drawdown floor near $4,500, that is ≈ 13% of the $116 drawdown buffer |
 | Exit | Stopped at the trailed 1:2 level, 0.86432 (≈ 13:30–13:35) |
 | Result | +11 pips, **+2R, ≈ +$30** |
 
@@ -33,7 +33,7 @@ Times are IST. Risk is shown in $ and R.
 1. **Liquidity sat between entry and target.** The Asian high was the first obvious stall. Next time, plan for it before entry: take a partial there, or set the TP 1–2 pips below it if it already gives 1:2.
 2. **Trailing the stop to 1:2 with price only 1 pip above it means you'll almost certainly be taken out.** It was acceptable here because it locked in the day, and the drop that followed proved it right. Still, a stop just below the last higher low (around 0.8640) would have been the more structural choice.
 3. **Breakeven after a rejection at liquidity was reasonable.** It removed the risk without giving up the trade.
-4. **Risk size:** $15 on $116 is about 13% per trade. That's too high to trade with a calm mind. Consider 1–2% once the account allows it.
+4. **Risk size vs the drawdown buffer:** the account is $5,000 with a drawdown limit around $4,500, leaving ≈ $116 of room before this trade. At $15 a trade that is about 7 straight losses before the limit. Today's +$30 widens the buffer to ≈ $146 (about 9 losses). Keep risk fixed at $15 while rebuilding toward breakeven, and re-size only as the buffer grows.
 5. **Missed runners:** other pairs the trader had read ran to 1:3–1:4 without them. Don't chase them. This is more evidence for the open question of entering on the first pullback rather than waiting at the box edge.
 
 **Emotional note:** nervous through the flat period and the rejection at the Asian high, but the plan was followed and the profit was locked in. A green day.

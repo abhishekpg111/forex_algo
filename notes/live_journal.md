@@ -37,3 +37,9 @@ Times are IST. Risk is shown in $ and R.
 5. **Missed runners:** other pairs the trader had read ran to 1:3–1:4 without them. Don't chase them. This is more evidence for the open question of entering on the first pullback rather than waiting at the box edge.
 
 **Emotional note:** nervous through the flat period and the rejection at the Asian high, but the plan was followed and the profit was locked in. A green day.
+
+**After the close**
+- Price went nowhere for about 2 hours after the stop at 1:2, sitting right where the trade closed. It never came back to breakeven.
+- About 15:30 it broke out of the box above the Asian high and ran to 0.86510 by 15:35. That's about 1:3.4 from the original entry, so holding would have paid more.
+- **How it felt:** some regret at seeing 1:3 without me, but more relief. Sitting through two dead hours with an open trade would have been mental torture. Closing at 1:2 was the price paid for peace of mind, and I'd make that trade-off again at this stage. A calm 2R beats a stressful 3R that might have come to nothing.
+- **Afterwards:** I didn't take the follow-up CHF long from the 15:20 scan. I didn't trust a long after the morning's resistance at the Asian high, and I chose to wait for either side to confirm. It broke up without me, and I didn't chase it.

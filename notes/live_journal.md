@@ -115,3 +115,36 @@ Times are IST. Risk is shown in $ and R.
 5. **Same lesson as #2:** decide in advance what a 5m close through the level means. Exiting at the 13:50 close would have cost ≈ −$8 instead of −$11.30.
 
 **Emotional note:** asked Claude to double-check instead of just agreeing, but the order filled before the answer came back. Felt it was a bad trade that shouldn't have been entered. Planned to stop for the day if it hit the stop.
+
+---
+
+## #4 — Tue 15 Dec 2026 · EURUSD short (re-entry) · LOSS −1R (≈ −$11, exact $ to confirm)
+
+| Field | Value |
+|---|---|
+| Direction | Short, re-entry after #3 when price fell back below the old ceiling |
+| Entry | ≈ 1.07386 (same price as #3), ≈ 14:25 |
+| Stop | ≈ 1.07451, the 13:55 high (≈ 6.5 pips) |
+| Target | No take-profit at the first liquidity |
+| Risk | ≈ $11 (approximate) |
+| Exit | Stopped ≈ 16:05 |
+| Result | **−1R, ≈ −$11** |
+
+**Context**
+- After #3 was stopped, EURUSD chopped 1.0739–1.0745 above the broken ceiling, then fell back under it at 14:25. That looked like a breakdown in the original direction, so the trader re-entered short.
+- This was the third trade of the day, taken after the planned two-loss daily stop.
+- Session efficiency (11:30–15:30, all pairs) was 0.04, the choppiest of the last 11 trading days. EURUSD's 30m candles changed direction 7 times in 4 hours.
+
+**How it played out**
+- 14:25–15:10: price fell to **1.07283 (≈ +1.6R)**, right into the liquidity zone (box low 1.07310 / 12:20 low 1.07269). A target 1–2 pips before it (1.07312) was touched at 14:55 and 15:10.
+- 15:15–15:25: a straight reversal, four green candles back to 1.0742.
+- 15:25–16:00: stuck just under the stop, then 16:05 pushed through 1.07451.
+
+**Lessons**
+1. **Bank at the first liquidity on a choppy day.** The trade reached the planned liquidity twice. A TP at 1.07312 would have been a ≈ +1.1R win.
+2. **Move the stop to breakeven at +1R.** +1R (≈ 1.07321) was reached at 14:55. That alone turns this into a scratch.
+3. **Respect the daily stop.** Two losses was the stated limit. A third trade after two losses is a revenge trade even when the setup looks right.
+4. **Don't re-sell a level that has already broken.** The ceiling broke up at 13:50, so it was no longer a clean edge, just the middle of a chop zone.
+5. **Spot the range day early.** After a big trend (Fri 11 Dec and Monday evening's dollar rally), tight ranges by 11:30 are a sign of a rotation day: fade edges only after a fake-out, target the other side, take profit early, stop after one loss.
+
+**Emotional note:** re-entered because price was moving in my direction again and broke support. Watching it go to 1.5R and come straight back was infuriating. The market had no direction all day. After this one hit, I closed the platform for the day. Three losses gave back everything earned on Monday, and it felt really bad.

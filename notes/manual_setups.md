@@ -49,6 +49,10 @@ All times IST.
      All three losses that day (#2 CHF long, #3 and #4 EUR shorts) were against the remaining
      liquidity. The valid USDCHF trade was the short when the top box failed at 12:45-13:05,
      targeting the Asian low 0.86649 (≈ 1:3). Not yet tested on more days.
+   - 14 Dec (win #1, USDCHF long): sell-side had already been grabbed at the Monday open (0.86008 at
+     04:00), lows were rising (Asian low 0.86236, Box 2 low 0.86273), and the untouched Asian high
+     0.86418 was the draw. The trade stalled exactly there at 13:05, then closed at 1:2 (0.86432)
+     just above it. Same rule, worked in our favour.
 
 ## Things to look for (observations, not rules)
 - One side repeatedly failing to reach the obvious stops (lower highs below BSL, higher lows above SSL).

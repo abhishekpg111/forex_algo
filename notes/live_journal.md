@@ -43,3 +43,39 @@ Times are IST. Risk is shown in $ and R.
 - About 15:30 it broke out of the box above the Asian high and ran to 0.86510 by 15:35. That's about 1:3.4 from the original entry, so holding would have paid more.
 - **How it felt:** some regret at seeing 1:3 without me, but more relief. Sitting through two dead hours with an open trade would have been mental torture. Closing at 1:2 was the price paid for peace of mind, and I'd make that trade-off again at this stage. A calm 2R beats a stressful 3R that might have come to nothing.
 - **Afterwards:** I didn't take the follow-up CHF long from the 15:20 scan. I didn't trust a long after the morning's resistance at the Asian high, and I chose to wait for either side to confirm. It broke up without me, and I didn't chase it.
+
+---
+
+## #2 — Tue 15 Dec 2026 · USDCHF long · LOSS −1R (≈ −$11.62)
+
+| Field | Value |
+|---|---|
+| Direction | Long, buy limit on the retest of the box / Monday high |
+| Planned | Buy limit 0.86800 · SL 0.86767 · TP 0.86865 (2R) |
+| Entry | 0.86807 (filled 12:35, during the UK unemployment release spike) |
+| Stop | 0.86759 (4.8 pips; below the box low 0.86786 + spread + buffer) |
+| Target | 0.86865 (1 pip under today's high 0.86875); ≈ 1.2R from the actual fill and stop |
+| Risk | Planned $10; slippage made it ≈ $11.62 (≈ 0.18 lots, ≈ $2.42/pip) |
+| Exit | Stopped at 0.86759, 13:05 |
+| Result | −4.8 pips, **−1R, ≈ −$11.62** |
+
+**Context**
+- The dollar was strong across the board after Monday evening's rally. USDCHF was in a steady 30m uptrend on a rising support trendline, at a one-month high.
+- A 13-candle box formed 10:35–11:40 (0.86786–0.86825) right on Monday's high (0.86803). It broke up at 11:45, was rejected back into the box, then broke up again at 12:10.
+- Claude graded it **B**, not A: price was very stretched (≈ 400 pips in 3 weeks, no real pullback), the stop was tight against the 0.9-pip spread, and the only target liquidity (today's high) was close.
+- GBPUSD was skipped because of the 12:30 UK unemployment release.
+
+**How it played out**
+- 12:35: the news spike filled the order at 0.86807 with a big bearish candle (low 0.86797). Price bounced to 0.86844 (+0.6R) by 12:41.
+- 12:45: sold back down; the 12:45 candle closed at 0.86778, **below the box low**. Sellers pushed to 0.86773 three times but couldn't go lower.
+- 12:50–13:00: buyers fought back into the box and price returned to breakeven (0.86807) but was sold again at entry.
+- 13:05: a sharp dollar sell-off hit every pair in the same candle (USDCAD −10 pips, EURUSD +5, AUDUSD to a new high). USDCHF fell to 0.86740 and took the stop.
+
+**Lessons**
+1. **The dollar picture warned against it.** AUDUSD and NZDUSD were sitting on support, so a dollar pullback was always likely. Before buying a USD pair, check that the other side of the dollar isn't at support.
+2. **Buying a stretched move without a pullback is lower odds.** A long consolidation and breakout was a fair reason to take it, but after a run with no pullback the cleaner trade may be the reversal, which is what came.
+3. **Don't let a limit sit through news.** The fill came on the release spike, with slippage, and turned a $10 plan into $11.62. Pull resting orders before red-folder news and re-place them after.
+4. **A 5m close back below the box was the signal.** The plan had a rule for it (close back below 0.86786 = the reason for the trade is gone). Cutting there, or at the return to breakeven at 13:00, would have been about −$6 or ≈ $0 instead of −$11.62. Decide in advance whether that rule means "exit" or "warning only".
+5. **Fair trade, bad outcome.** It followed the rules: box at an edge, confirmation, limit entry, stop beyond the box. Not a mistake, just a B setup that didn't work.
+
+**Emotional note:** worried as soon as it filled on a bearish candle. Eyes were straining and I didn't want to keep watching the chart. It felt like "we're screwed" as it went towards the stop, then hope when buyers pushed back to breakeven, then frustration when it got sold again. I chose not to close early and let the stop do its job. Afterwards: the short was the better side, and I should have got out at breakeven once it broke the box low.

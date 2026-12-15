@@ -79,3 +79,39 @@ Times are IST. Risk is shown in $ and R.
 5. **Fair trade, bad outcome.** It followed the rules: box at an edge, confirmation, limit entry, stop beyond the box. Not a mistake, just a B setup that didn't work.
 
 **Emotional note:** worried as soon as it filled on a bearish candle. Eyes were straining and I didn't want to keep watching the chart. It felt like "we're screwed" as it went towards the stop, then hope when buyers pushed back to breakeven, then frustration when it got sold again. I chose not to close early and let the stop do its job. Afterwards: the short was the better side, and I should have got out at breakeven once it broke the box low.
+
+---
+
+## #3 — Tue 15 Dec 2026 · EURUSD short · LOSS −1R (≈ −$11.30)
+
+| Field | Value |
+|---|---|
+| Direction | Short, sell limit at the top of the box under the morning ceiling |
+| Planned | Sell limit 1.07370 · SL 1.07399 · TP 1.07312 (Claude's numbers, given before the full rule check) |
+| Entry | 1.07386 (filled 13:30 on a spike up to the ceiling; slippage from the limit) |
+| Stop | 1.07440 (5.4 pips, above the 1.07392 ceiling) |
+| Target | 1.07312 (above the box low 1.07310); ≈ 1.4R from the actual fill and stop |
+| Risk | ≈ $11.30 |
+| Exit | Stopped at 1.07440, ≈ 13:55 |
+| Result | −5.4 pips, **−1R, ≈ −$11.30** |
+
+**Context**
+- EURUSD had made lower highs all day (1.07459 → 1.0742 → 1.07392 → 1.07386). The morning ceiling at 1.0737–1.0739 had capped price from 09:10 to 11:30.
+- After the 11:30 flush to 1.07217, an 8-candle box formed 12:45–13:20 (1.07310–1.07373) right under the ceiling.
+- The view: the dollar is strong on the higher timeframes, and the 13:05 drop was only a pullback. NZDUSD and AUDUSD had started falling too.
+- Claude first suggested the short, then re-checked it rule by rule when asked: **grade C, not valid.** The true ceiling was 1.07392, so a rule-based stop (1.07405) left only 1.7R to the box low, and there was no confirmation (no break and failure). By then the order had already filled.
+
+**How it played out**
+- 13:30: a spike to the ceiling filled the order at 1.07386, then price swung down to 1.07335 and back.
+- 13:35–13:45: buyers kept pressing 1.0740 on the ask, but candles closed under the ceiling.
+- 13:50: the 5m candle closed **above the ceiling** at its high (1.07423). The reason for the trade was gone.
+- 13:55: price ran to 1.07451 and took the stop.
+
+**Lessons**
+1. **Run the rule check before placing the order, not after.** The checklist (box, context, confirmation, correct stop, ≥ 1:2) said no, but the order was already live.
+2. **A level tested many times tends to break.** The ceiling had been touched about 20 times since 09:00. Each test weakens it, and a short with no break-and-fail confirmation was a bet that it would hold one more time.
+3. **Measure the stop from the real high.** The ceiling was 1.07392, not 1.07386. One pip changed the trade from 2R to 1.7R, below the minimum.
+4. **A spike fill at the level is a warning, not a gift.** It filled on a push higher, and price closed above the level 20 minutes later.
+5. **Same lesson as #2:** decide in advance what a 5m close through the level means. Exiting at the 13:50 close would have cost ≈ −$8 instead of −$11.30.
+
+**Emotional note:** asked Claude to double-check instead of just agreeing, but the order filled before the answer came back. Felt it was a bad trade that shouldn't have been entered. Planned to stop for the day if it hit the stop.

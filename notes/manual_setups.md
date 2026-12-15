@@ -44,6 +44,14 @@ All times IST.
      trade, toward the remaining liquidity. Don't trade in the direction of the sweep.
    - If no untouched liquidity is left in the trade's direction (e.g. a long at a fresh high with
      the Asian low still below), it is not a valid trade, whatever the box looks like.
+   - **Box 2 is mainly a bias filter, not an entry signal.** It shows the direction: which side has
+     been swept and where the draw is. Don't trade with a Box 2 breakout if there is no untouched
+     liquidity to grab in that direction. Missing that breakout is fine; we don't need to win it.
+   - The exception needs much more: several confirmations, e.g. a long consolidation, an immediate
+     break the other way that is reclaimed, and that side clearly fighting hard to hold the level.
+     15 Dec USDCHF: buyers just gave up right after the box breakout, so there was no case for it.
+   - All three 15 Dec losses broke this rule (CHF long into a swept Asian high; both EUR shorts
+     into a swept Asian low with the Asian high untouched). Following it would have avoided all three.
    - 15 Dec: after one side of the Asian range was swept, 6 of 7 pairs went to within 2 pips of
      the other side (CHF, CAD, EUR reached it; NZD, AUD, GBP fell 0.6-1.7 pips short; JPY 2.7 short).
      All three losses that day (#2 CHF long, #3 and #4 EUR shorts) were against the remaining

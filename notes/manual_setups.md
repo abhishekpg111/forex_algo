@@ -11,6 +11,7 @@ All times IST.
 - **MANDATORY box (trader, after the Nov 16-30 batch):** every entry chart must show the consolidation box drawn on it: at least 5 candles, with its start/end time and high/low. No box drawn = no trade. Writing "higher lows", "triple bottom" or "breakout" is not a box.
 - **Time cut means entry by the cut (trader, after the Nov 16-30 batch):** "look till 14:00" means the trade must be entered on or before 14:00, at the moment the setup completes. Walk forward bar by bar from 11:30; don't wait until 14:00 and then place a pending order. If there's no entry by the cut, the answer is no trade.
 
+0. Liquidity map first (rule 9): Asian high/low, Box 2 high/low, which side is swept, which is untouched.
 1. 30m chart, last ~5 days: draw only major S/R (multiple bounces or role reversal) and trendlines.
 2. Back to the 5m chart with those levels, showing the previous day as well as the trade day.
 3. Read the fight (who is failing), find the 5+ candle box at a level, wait for confirmation.
@@ -35,6 +36,19 @@ All times IST.
    After a reversal, the entry is at the box edge (e.g. top of the box for a long); if that entry
    and a stop beyond the box do not give 1:2, there is no trade. A winning result does not make a
    trade valid.
+9. **Liquidity first (trader, after Tue 15 Dec):** we are not breakout / support-resistance traders.
+   We trade the manipulation and the liquidity grab. Before any trade, mark the Asian range high and
+   low (05:30-10:30) and note which side has already been swept (by Box 2 or after it).
+   - Trade only **toward the untouched side**. That side is the target: 1-2 pips before it.
+   - A box that fails on the swept side (the sweep) is the signal to look for the **opposite**
+     trade, toward the remaining liquidity. Don't trade in the direction of the sweep.
+   - If no untouched liquidity is left in the trade's direction (e.g. a long at a fresh high with
+     the Asian low still below), it is not a valid trade, whatever the box looks like.
+   - 15 Dec: after one side of the Asian range was swept, 6 of 7 pairs went to within 2 pips of
+     the other side (CHF, CAD, EUR reached it; NZD, AUD, GBP fell 0.6-1.7 pips short; JPY 2.7 short).
+     All three losses that day (#2 CHF long, #3 and #4 EUR shorts) were against the remaining
+     liquidity. The valid USDCHF trade was the short when the top box failed at 12:45-13:05,
+     targeting the Asian low 0.86649 (≈ 1:3). Not yet tested on more days.
 
 ## Things to look for (observations, not rules)
 - One side repeatedly failing to reach the obvious stops (lower highs below BSL, higher lows above SSL).

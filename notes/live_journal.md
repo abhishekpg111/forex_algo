@@ -148,3 +148,66 @@ Times are IST. Risk is shown in $ and R.
 5. **Spot the range day early.** After a big trend (Fri 11 Dec and Monday evening's dollar rally), tight ranges by 11:30 are a sign of a rotation day: fade edges only after a fake-out, target the other side, take profit early, stop after one loss.
 
 **Emotional note:** re-entered because price was moving in my direction again and broke support. Watching it go to 1.5R and come straight back was infuriating. The market had no direction all day. After this one hit, I closed the platform for the day. Three losses gave back everything earned on Monday, and it felt really bad.
+
+---
+
+## #5 — Wed 16 Dec 2026 · USDCAD short · LOSS −1R (≈ −$10, exact $ to confirm)
+
+| Field | Value |
+|---|---|
+| Direction | Short, sell limit inside the box on top of the swept highs |
+| Entry | 1.44454 (filled ≈ 12:20) |
+| Stop | 1.44503 (4.9 pips, above the box high 1.44472 + spread + buffer) |
+| Target | 1.44352 (≈ 2R) |
+| Risk | ≈ $10 (approximate) |
+| Exit | Stopped at 1.44503, ≈ 13:15 |
+| Result | −4.9 pips, **−1R, ≈ −$10** |
+
+**Context**
+- USDCAD swept the Asian high (1.44442) and yesterday's high (1.44459) at 10:30, then built a 2-hour box at 1.44423–1.44472. Rule 9 pointed down, toward the untouched Asian low (1.44165).
+- Claude graded the drawn plan **C+**: right direction, but the entry was inside the box and the break below had not held. The valid trigger was a 5m close below 1.44390, then a hold.
+- The trade was taken around the breakdown, just before the 12:30 UK data.
+
+**How it played out**
+- 12:30–12:35: the break went to 1.44377, about +1.5R, but no 5m candle closed below 1.44390.
+- 12:35–12:55: price stalled around 1.4440 with no follow-through.
+- 13:00–13:15: a straight squeeze back through the box high took the stop. CAD then ran to 1.4473 by 14:35.
+- The rest of the dollar never agreed. GBP fell about 30 pips on the UK data, and AUD and NZD made new lows. The dollar was strong, not weak.
+
+**Lessons**
+1. **Dollar cross-check:** a USD trade needs at least two other dollar pairs confirming the same direction. Every other pair said dollar strength.
+2. **A break is a close plus a hold.** The breakdown candle was the liquidity grab, taking the long stops under the box. Selling it made us the liquidity again.
+3. **No entries around high-impact news,** on any pair. The fake break happened on the 12:30 UK release.
+4. **The far Asian side is low probability on breakout days with a big Asian range.** 11-week study: when the Asian session broke yesterday's range and the Asian range was ≥ 1.5× normal, the opposite side was reached only about 42% of the time (CAD was 1.5×, CHF 2.1× today).
+
+**Emotional note:** took it after the breakout. Seeing it reach 1:1.5 and then come all the way back to the stop was frustrating.
+
+---
+
+## #6 — Wed 16 Dec 2026 · USDJPY short · BREAKEVEN 0R
+
+| Field | Value |
+|---|---|
+| Direction | Short from the top range after the 13:35 spike high |
+| Entry | 162.088 (after the 13:35–13:45 spike to 162.202; exact time to confirm) |
+| Stop | 162.189 (10.1 pips, above the spike high) |
+| Target | 161.886 (2R) |
+| Exit | Closed at breakeven, ≈ 18:50 |
+| Result | **0R, ≈ $0** |
+
+**Context**
+- USDJPY swept the Asian high at 10:30 and spiked to 162.202 at 13:35. It then ranged 162.04–162.20 with lower highs (162.202 → 162.153 → 162.140). The Asian low (161.683) was the untouched draw below.
+- This was the second trade of the day, taken right after the CAD loss, against the plan to wait for an A-grade setup only.
+- The dollar cross-check failed. GBP, AUD and NZD were at new lows, so the dollar was strong.
+
+**How it played out**
+- 17:00–17:25: the range broke and price fell to **161.927, ≈ +1.55R**, about 4 pips short of the target.
+- That move took the intraday sell-side (the 12:30 low 161.998 and the 15:00 lows near 162.02), then bounced straight back.
+- 18:30–18:50: price came back to about 162.07, and the trade was closed at breakeven.
+
+**Lessons**
+1. **Target the liquidity, not a fixed 2R.** The stall point was just past the intraday lows (161.93–161.99). The rule is 1–2 pips before the next liquidity, and if that is under 1:2, skip the trade.
+2. **Breakeven after a near-miss protected the day.** One loss and one scratch, not two losses.
+3. **Check the state of mind.** The trade was taken in a "fuck it" mood after a loss. The result was fine, but the reasoning is what decides the next one.
+
+**Emotional note:** "Fuck it, I took the second trade." Frustrated after the CAD loss. It came within a few pips of 1:2, then came back, and I closed at breakeven.

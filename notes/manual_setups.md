@@ -61,6 +61,18 @@ All times IST.
      04:00), lows were rising (Asian low 0.86236, Box 2 low 0.86273), and the untouched Asian high
      0.86418 was the draw. The trade stalled exactly there at 13:05, then closed at 1:2 (0.86432)
      just above it. Same rule, worked in our favour.
+10. **HARD RULE: no opposite-direction trade until the box is crossed (trader, Wed 16 Dec).**
+    Unless price breaks through the box to the other side, we do not look for a trade in the
+    opposite direction. While price is inside the box or sitting on its edge, only the direction
+    of the move that built the box counts.
+    - "Crossed" means a 5m close beyond the **opposite edge** of the box, not a wick and not a
+      poke at the near edge. A dip under a box low followed by a jump is not a reversal.
+    - Counter-trend ideas at the bottom of a range in a down move (or the top of a range in an up
+      move) wait until the box is crossed. No exceptions.
+    - 16 Dec examples: the CAD short (#5) was taken while price was still in the box on top of the
+      up move; it never closed below the box and squeezed through the stop. The EURUSD long idea at
+      20:15 (after a dip to 1.06960 and a bounce inside the 1.0697-1.0713 range) never crossed
+      1.0713; EUR fell to 1.06724 by 22:10, so a stop at 1.06945 would have been hit.
 
 ## Things to look for (observations, not rules)
 - One side repeatedly failing to reach the obvious stops (lower highs below BSL, higher lows above SSL).

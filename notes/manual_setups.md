@@ -11,7 +11,9 @@ All times IST.
 - **MANDATORY box (trader, after the Nov 16-30 batch):** every entry chart must show the consolidation box drawn on it: at least 5 candles, with its start/end time and high/low. No box drawn = no trade. Writing "higher lows", "triple bottom" or "breakout" is not a box.
 - **Time cut means entry by the cut (trader, after the Nov 16-30 batch):** "look till 14:00" means the trade must be entered on or before 14:00, at the moment the setup completes. Walk forward bar by bar from 11:30; don't wait until 14:00 and then place a pending order. If there's no entry by the cut, the answer is no trade.
 
-0. Liquidity map first (rule 9): Asian high/low, Box 2 high/low, which side is swept, which is untouched.
+0. **Direction first (rule 11):** write the buyers-vs-sellers story of the last 2 sessions and
+   pick one speculated direction. No clear story = no direction = no trade.
+0b. Liquidity map (rule 9): Asian high/low, Box 2 high/low, which side is swept, which is untouched.
 1. 30m chart, last ~5 days: draw only major S/R (multiple bounces or role reversal) and trendlines.
 2. Back to the 5m chart with those levels, showing the previous day as well as the trade day.
 3. Read the fight (who is failing), find the 5+ candle box at a level, wait for confirmation.
@@ -73,6 +75,26 @@ All times IST.
       up move; it never closed below the box and squeezed through the stop. The EURUSD long idea at
       20:15 (after a dip to 1.06960 and a bounce inside the 1.0697-1.0713 range) never crossed
       1.0713; EUR fell to 1.06724 by 22:10, so a stop at 1.06945 would have been hit.
+11. **Direction from the buyers-vs-sellers story (trader, Thu 17 Dec).** The market is a
+    competition between buyers and sellers. Before looking for any trade, read the last 2 sessions
+    as that competition and decide **one** speculated direction. All other rules stay the same;
+    this rule only decides direction.
+    - **Mark the intention zones:** places where one side clearly stepped in, such as a sharp
+      rejection wick, an impulsive move out of a base, a sweep that was bought or sold straight
+      back, or a level defended several times.
+    - **Check the strength when price returned to each zone:** did that side defend it again with
+      the same or more momentum and interest (fast rejection, strong candles, a real bounce)? Or
+      was the reaction weaker each time (slower bounces, smaller wicks, grinding through), until
+      the zone broke and was not reclaimed?
+    - **Ask the same of the other side:** are its pushes getting smaller and slower, failing to
+      make new extremes, or is it still pressing with strength?
+    - **Conclude who is in control and who has given up / lost interest.** Write it as a short
+      story (e.g. "Sellers defended 0.8738 twice with fast drops; buyers' bounces off 0.8705 are
+      getting weaker each time; buyers are giving up, so the direction is down").
+    - Trade only in that direction. The liquidity map (rule 9) gives the target, and the box,
+      confirmation and rule 10 decide the entry. If there's no untouched liquidity in the story's
+      direction, or the story is unclear, there is no trade.
+    - Not yet tested; added before the Fri 18 Dec session.
 
 ## Things to look for (observations, not rules)
 - One side repeatedly failing to reach the obvious stops (lower highs below BSL, higher lows above SSL).

@@ -91,6 +91,16 @@ All times IST.
     - **Conclude who is in control and who has given up / lost interest.** Write it as a short
       story (e.g. "Sellers defended 0.8738 twice with fast drops; buyers' bounces off 0.8705 are
       getting weaker each time; buyers are giving up, so the direction is down").
+    - **Premium or discount (trader, Fri 18 Dec):** check where price sits in the range. Use the
+      last 2 sessions' high-low range for the short term and the recent swing range (about a week)
+      for the bigger picture. Above 50% is premium, below 50% is discount; the top or bottom
+      quarter (or beyond the range) is "too premium" or "too discount".
+      - At a deep discount buyers are likely to show interest; at a deep premium sellers are.
+      - So an immediate short when price is already at a deep discount (or an immediate long at a
+        deep premium) doesn't make sense. Those trades need **extra confirmations**: the side that
+        should be defending there must visibly give up (a zone broken and not reclaimed, weaker
+        bounces), plus the usual box and confirmation.
+      - Prefer entries from the opposite zone: longs from discount, shorts from premium.
     - Trade only in that direction. The liquidity map (rule 9) gives the target, and the box,
       confirmation and rule 10 decide the entry. If there's no untouched liquidity in the story's
       direction, or the story is unclear, there is no trade.

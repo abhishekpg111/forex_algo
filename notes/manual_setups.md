@@ -11,8 +11,9 @@ All times IST.
 - **MANDATORY box (trader, after the Nov 16-30 batch):** every entry chart must show the consolidation box drawn on it: at least 5 candles, with its start/end time and high/low. No box drawn = no trade. Writing "higher lows", "triple bottom" or "breakout" is not a box.
 - **Time cut means entry by the cut (trader, after the Nov 16-30 batch):** "look till 14:00" means the trade must be entered on or before 14:00, at the moment the setup completes. Walk forward bar by bar from 11:30; don't wait until 14:00 and then place a pending order. If there's no entry by the cut, the answer is no trade.
 
-0. **Direction first (rule 11):** write the buyers-vs-sellers story of the last 2 sessions and
-   pick one speculated direction. No clear story = no direction = no trade.
+0. **Direction first (rule 11):** write one buyers-vs-sellers story of the last 2 sessions,
+   including where price sits (premium/discount) and how it got there, and pick one speculated
+   direction. No clear story = no direction = no trade.
 0b. Liquidity map (rule 9): Asian high/low, Box 2 high/low, which side is swept, which is untouched.
 1. 30m chart, last ~5 days: draw only major S/R (multiple bounces or role reversal) and trendlines.
 2. Back to the 5m chart with those levels, showing the previous day as well as the trade day.
@@ -75,46 +76,40 @@ All times IST.
       up move; it never closed below the box and squeezed through the stop. The EURUSD long idea at
       20:15 (after a dip to 1.06960 and a bounce inside the 1.0697-1.0713 range) never crossed
       1.0713; EUR fell to 1.06724 by 22:10, so a stop at 1.06945 would have been hit.
-11. **Direction from the buyers-vs-sellers story (trader, Thu 17 Dec).** The market is a
-    competition between buyers and sellers. Before looking for any trade, read the last 2 sessions
-    as that competition and decide **one** speculated direction. All other rules stay the same;
-    this rule only decides direction.
-    - **Mark the intention zones:** places where one side clearly stepped in, such as a sharp
-      rejection wick, an impulsive move out of a base, a sweep that was bought or sold straight
-      back, or a level defended several times.
-    - **Check the strength when price returned to each zone:** did that side defend it again with
-      the same or more momentum and interest (fast rejection, strong candles, a real bounce)? Or
-      was the reaction weaker each time (slower bounces, smaller wicks, grinding through), until
-      the zone broke and was not reclaimed?
-    - **Ask the same of the other side:** are its pushes getting smaller and slower, failing to
-      make new extremes, or is it still pressing with strength?
-    - **Conclude who is in control and who has given up / lost interest.** Write it as a short
-      story (e.g. "Sellers defended 0.8738 twice with fast drops; buyers' bounces off 0.8705 are
-      getting weaker each time; buyers are giving up, so the direction is down").
-    - **Premium or discount (trader, Fri 18 Dec):** check where price sits in the range. Use the
-      last 2 sessions' high-low range for the short term and the recent swing range (about a week)
-      for the bigger picture. Above 50% is premium, below 50% is discount; the top or bottom
-      quarter (or beyond the range) is "too premium" or "too discount".
-      - At a deep discount buyers are likely to show interest; at a deep premium sellers are.
-      - So an immediate short when price is already at a deep discount (or an immediate long at a
-        deep premium) doesn't make sense. Those trades need **extra confirmations**: the side that
-        should be defending there must visibly give up (a zone broken and not reclaimed, weaker
-        bounces), plus the usual box and confirmation.
-      - Prefer entries from the opposite zone: longs from discount, shorts from premium.
-      - **How price got there matters more than the % (trader, Fri 18 Dec).** Premium or discount
-        is not a filter on its own; read the journey:
-        - **Sudden one-direction move** into premium/discount, without taking liquidity on the
-          other side first: the opposite side is likely to show interest there. Continuation
-          trades need extra confirmation.
-        - **Opposite liquidity grabbed first, then a strong move back:** e.g. sell-side swept in
-          discount, then a strong rally into premium. The sellers already tried and lost once, so
-          they are unlikely to try again soon; the buyers are dominating. Here premium does **not**
-          block a long (and a short against it is the bad trade). Same in reverse for shorts in
-          discount after a buy-side grab.
+11. **Direction from one story: buyers vs sellers, including where price sits (trader, 17-18 Dec).**
+    The market is a competition between buyers and sellers. Before looking for any trade, read the
+    last 2 sessions as **one story** and decide **one** speculated direction. Premium/discount is
+    part of that story, not a separate filter. All other rules stay the same; this rule only
+    decides direction.
+    - **Who stepped in, and where:** mark the intention zones, such as a sharp rejection wick, an
+      impulsive move out of a base, a sweep that was bought or sold straight back, or a level
+      defended several times.
+    - **Where that leaves price in the range:** premium (above 50%) or discount (below 50%) of the
+      last 2 sessions' range, and of the recent swing range (about a week). The top or bottom
+      quarter (or beyond the range) is deep premium / deep discount.
+    - **How price got there, which is the key part of the story:**
+      - A **sudden one-direction move** into deep premium/discount, without taking the other
+        side's liquidity first: the other side has not fought yet and is likely to show interest
+        there. Continuing in the same direction needs extra confirmation.
+      - The **other side's liquidity was grabbed first, then a strong move back** (e.g. sell-side
+        swept in discount, then a strong rally into premium): that side already tried and lost
+        once, so it is unlikely to try again soon. The winning side is dominating, and premium (or
+        discount) does not stop a trade with it. A trade against it is the bad trade.
+    - **What happened when price returned to each zone:** did the side that stepped in defend it
+      again with the same or more momentum and interest, or was each reaction weaker (slower
+      bounces, smaller wicks, grinding through) until the zone broke and was not reclaimed? Ask the
+      same of the other side: are its pushes still strong, or getting smaller and failing to make
+      new extremes?
+    - **Conclude in one short story:** who is dominating, who has given up, where price is and
+      how it got there, so one direction. Example: "Sellers swept the lows at 0.8601 and lost;
+      buyers rallied with higher lows into premium; sellers have not come back, so up, and premium
+      doesn't stop it." Or: "A fast one-way push into deep discount with no buy-side taken; buyers
+      haven't fought yet, so no short here without extra confirmation."
     - Trade only in that direction. The liquidity map (rule 9) gives the target, and the box,
-      confirmation and rule 10 decide the entry. If there's no untouched liquidity in the story's
+      confirmation and rule 10 decide the entry. If there's no untouched liquidity in that
       direction, or the story is unclear, there is no trade.
-    - Not yet tested; added before the Fri 18 Dec session.
+    - Not yet tested live; written before the Fri 18 Dec session. Hindsight check on logged trades
+      #1-#6: it allows #1 (win) and blocks #3, #4 and #5 (losses); #2 is blocked by rule 9.
 
 ## Things to look for (observations, not rules)
 - One side repeatedly failing to reach the obvious stops (lower highs below BSL, higher lows above SSL).

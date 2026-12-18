@@ -211,3 +211,33 @@ Times are IST. Risk is shown in $ and R.
 3. **Check the state of mind.** The trade was taken in a "fuck it" mood after a loss. The result was fine, but the reasoning is what decides the next one.
 
 **Emotional note:** "Fuck it, I took the second trade." Frustrated after the CAD loss. It came within a few pips of 1:2, then came back, and I closed at breakeven.
+
+---
+
+## #7 — Fri 18 Dec 2026 · AUDUSD long · LOSS −1R
+
+| Field | Value |
+|---|---|
+| Direction | Long, limit at the bottom of the afternoon range |
+| Entry | 0.64632 (filled ≈ 16:15; exact time to confirm) |
+| Stop | 0.64582 (5 pips, under the equal lows ≈ 0.6461) |
+| Target | 0.64784 (2 pips under today's high 0.64786), ≈ 3R |
+| Risk | ≈ $10 (approximate; exact $ to confirm) |
+| Exit | Stopped at 0.64582, ≈ 20:10 |
+| Result | −5 pips, **−1R, ≈ −$10** |
+
+**Context**
+- AUDUSD rallied through Asia (0.64433 → 0.64669) without taking the Asian low, then made the day's high 0.64786 at 12:15. After that it made lower highs for 4 hours (0.64756 → 0.64747 → 0.64729 → 0.64704).
+- Lows kept landing at the same level (0.64627, 0.64631, 0.64626), which left equal lows just under the entry.
+- Price sat at 87% of the two-session range (premium), reached by a one-way move with the Asian low still untouched.
+- Claude's check at 16:00 said **not valid**: 1.7R from market, no 5m close above the 0.64704 box top, and equal lows right where the stop would sit. The valid version was a sweep of 0.6463 and a reclaim, then a long.
+
+**How it played out**
+- 16:15–20:05: price stayed in a 0.6461–0.6472 range for about 4 hours. The best point was 0.64721 at 18:50 (≈ +1.8R).
+- The lows kept coming back to ≈ 0.6461 (16:35, 16:45, 18:00, 19:15). The 19:15 dip missed the stop by about a pip.
+- 20:10: the equal lows broke and took the stop.
+
+**Lessons**
+1. **Equal lows under the stop get taken.** The stop was 2–3 pips below a growing pool of sell-side liquidity, so it was the obvious target.
+2. **No confirmation, no trade.** The box top was never closed above. The rule-based entry was a sweep of the lows and a reclaim, not a buy above them.
+3. **The day's real move was a stronger dollar.** EUR, JPY, CHF and CAD all moved in the dollar's favour after the 11:35–12:05 fake moves. Buying AUD against that was trading yesterday's story.

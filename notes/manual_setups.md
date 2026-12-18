@@ -101,6 +101,16 @@ All times IST.
         should be defending there must visibly give up (a zone broken and not reclaimed, weaker
         bounces), plus the usual box and confirmation.
       - Prefer entries from the opposite zone: longs from discount, shorts from premium.
+      - **How price got there matters more than the % (trader, Fri 18 Dec).** Premium or discount
+        is not a filter on its own; read the journey:
+        - **Sudden one-direction move** into premium/discount, without taking liquidity on the
+          other side first: the opposite side is likely to show interest there. Continuation
+          trades need extra confirmation.
+        - **Opposite liquidity grabbed first, then a strong move back:** e.g. sell-side swept in
+          discount, then a strong rally into premium. The sellers already tried and lost once, so
+          they are unlikely to try again soon; the buyers are dominating. Here premium does **not**
+          block a long (and a short against it is the bad trade). Same in reverse for shorts in
+          discount after a buy-side grab.
     - Trade only in that direction. The liquidity map (rule 9) gives the target, and the box,
       confirmation and rule 10 decide the entry. If there's no untouched liquidity in the story's
       direction, or the story is unclear, there is no trade.
